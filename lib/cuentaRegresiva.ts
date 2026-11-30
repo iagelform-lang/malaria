@@ -48,13 +48,13 @@ export const TURNOS_POR_DIA = Math.ceil((24 - PRIMERA_HORA) / CADA_HORAS); // 8:
 
 /** Números que son copia de otra foto (rellenaban días): no entran en la rotación */
 const REPETIDAS = [0, 30, 25, 23, 13];
-/** Fotos distintas (sin las repetidas), mezcladas: es el orden en que salen */
+/** Fotos distintas (sin las repetidas), mezcladas: es el orden en que salen. La 11 se sacó: es la misma que la 56. */
 export const FOTOS_UNICAS: number[] = [
-  39, 82, 57, 24, 53, 32, 102, 91, 86, 78, 52, 33, 21, 49, 54, 10, 88, 11, 77,
-  93, 51, 94, 3, 63, 56, 26, 90, 17, 67, 59, 42, 15, 92, 69, 58, 74, 48, 44, 68,
-  7, 41, 75, 79, 71, 37, 66, 98, 18, 50, 60, 40, 31, 19, 95, 34, 84, 47, 1, 36,
-  87, 45, 16, 38, 29, 61, 46, 101, 4, 35, 97, 5, 8, 9, 72, 2, 22, 89, 55, 81, 6,
-  73, 12, 20, 43, 100, 14, 96, 83, 85, 65, 99, 27, 28, 80, 70, 103, 64, 76, 62,
+  39, 82, 57, 24, 53, 32, 102, 91, 86, 78, 52, 33, 21, 49, 54, 10, 88, 77, 93,
+  51, 94, 3, 63, 56, 26, 90, 17, 67, 59, 42, 15, 92, 69, 58, 74, 48, 44, 68, 7,
+  41, 75, 79, 71, 37, 66, 98, 18, 50, 60, 40, 31, 19, 95, 34, 84, 47, 1, 36, 87,
+  45, 16, 38, 29, 61, 46, 101, 4, 35, 97, 5, 8, 9, 72, 2, 22, 89, 55, 81, 6, 73,
+  12, 20, 43, 100, 14, 96, 83, 85, 65, 99, 27, 28, 80, 70, 103, 64, 76, 62,
 ].filter((n) => FOTOS.includes(n) && !REPETIDAS.includes(n));
 
 /** true de 0 a 9 de la mañana (hora de Buenos Aires): en lugar de foto, "andá a dormir" */
