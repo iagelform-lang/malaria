@@ -402,6 +402,14 @@ export function VistaJuntada({
           )}
         </div>
       )}
+      {!puedeGestionar && estoyPresente && juntada.estado === "activa" && (
+        <Link
+          href={`/juntada/${id}/escanear`}
+          className="flex items-center justify-center gap-2 rounded-xl border-2 border-acento py-3 font-semibold text-acento active:scale-[0.98]"
+        >
+          <ScanLine className="size-5" /> Escanear a los que llegan
+        </Link>
+      )}
       {puedeGestionar && juntada.estado === "activa" && (
         <div className="flex flex-col gap-2">
           {!estoyPresente && (

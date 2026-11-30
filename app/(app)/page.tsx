@@ -85,9 +85,14 @@ async function Listado() {
   // arrancó, dije que iba y todavía no me escanearon: el QR va primero
   const dijeQueVoy = !!activa && activa.confirmaciones.some((c) => c.perfil_id === uid && c.va);
   let miToken: string | null = null;
+  let hayCasa = false;
   if (activa && !estoyAdentro && dijeQueVoy && uid && activa.anfitrion_id !== uid) {
-    const { data } = await supabase.from("credenciales_qr").select("token").eq("perfil_id", uid).single();
+    const [{ data }, { data: casa }] = await Promise.all([
+      supabase.from("credenciales_qr").select("token").eq("perfil_id", uid).single(),
+      supabase.from("casas").select("perfil_id").eq("perfil_id", activa.anfitrion_id).maybeSingle(),
+    ]);
     miToken = data?.token ?? null;
+    hayCasa = !!casa;
   }
   const porResponder = pendientes.filter((j) => j.id !== activa?.id);
   const idsPendientes = new Set(porResponder.map((j) => j.id));
@@ -96,7 +101,7 @@ async function Listado() {
 
   return (
     <div className="flex flex-col gap-6">
-      {activa && miToken && <QrLlegada uid={uid!} token={miToken} nombre={activa.nombre} />}
+      {activa && miToken && <QrLlegada uid={uid!} token={miToken} nombre={activa.nombre} juntadaId={activa.id} hayCasa={hayCasa} />}
       {/* 1. Lo que está pasando ahora */}
       {activa && estoyAdentro && (
         <div className="flex flex-col gap-3 rounded-2xl border-2 border-acento bg-acento/10 p-4">
