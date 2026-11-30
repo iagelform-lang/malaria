@@ -13,7 +13,7 @@ const GRUPOS = [
   { clave: "arranque", titulo: "Arranque y fin de la juntada", tipos: ["iniciada", "finalizada"] },
   { clave: "wrapped", titulo: "Wrapped del año", tipos: ["wrapped"] },
   { clave: "cuenta", titulo: "Cuenta regresiva del Malariaso (cada foto nueva, de 9 a 23)", tipos: ["cuenta"] },
-  { clave: "puntos", titulo: "Cuando te dan o te sacan puntos", tipos: ["puntos", "castigo"] },
+  { clave: "puntos", titulo: "Cuando te dan o te sacan puntos", tipos: ["puntos"] },
 ];
 
 /** Interruptores para elegir qué avisos suenan en el celular */
