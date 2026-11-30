@@ -1,7 +1,10 @@
 import { FotoAmpliable } from "@/components/inicio/FotoAmpliable";
-import { diasQueFaltan, esDeNoche, fotoDelMomento, FOTOS, NOMBRE_EVENTO, PRIMER_DIA, type FechaParaCuenta } from "@/lib/cuentaRegresiva";
+import { diaDeRotacion, diasQueFaltan, esDeNoche, fotoDelMomento, FOTOS, NOMBRE_EVENTO, PRIMER_DIA, type FechaParaCuenta } from "@/lib/cuentaRegresiva";
 
-/** Tarjeta grande en Inicio: "Faltan X días para El Malariaso" con una foto que cambia cada 2 horas (de noche, cartel) */
+/**
+ * Tarjeta grande en Inicio: "Faltan X días para El Malariaso" con una foto que cambia cada 2 horas (de noche, cartel).
+ * Fuera de la cuenta (después del evento) sigue como "Recuerdos del grupo" con la misma rotación.
+ */
 export function CuentaRegresiva({
   fechas,
   hoyBA,
@@ -12,14 +15,32 @@ export function CuentaRegresiva({
   horaBA: number;
 }) {
   if (FOTOS.length === 0) return null;
+  if (diaDeRotacion(hoyBA) < 0) return null;
   const evento = fechas.find((f) => NOMBRE_EVENTO.test(f.nombre));
-  if (!evento) return null;
-  const faltan = diasQueFaltan(evento, hoyBA);
-  const maximo = PRIMER_DIA;
-  const dur = Math.max(1, evento.duracion_dias ?? 1);
-  // se muestra desde la primera foto hasta el último día del evento
-  if (faltan > maximo || faltan < -(dur - 1)) return null;
-  const foto = fotoDelMomento(faltan, horaBA);
+  const faltan = evento ? diasQueFaltan(evento, hoyBA) : null;
+  const dur = Math.max(1, evento?.duracion_dias ?? 1);
+  // en cuenta: desde 32 días antes hasta el último día del evento
+  const enCuenta = evento && faltan !== null && faltan <= PRIMER_DIA && faltan >= -(dur - 1);
+  const foto = fotoDelMomento(hoyBA, horaBA);
+
+  if (!enCuenta) {
+    if (esDeNoche(horaBA))
+      return (
+        <div className="flex flex-col items-center gap-2 rounded-3xl bg-zinc-900 px-5 py-8 text-center text-white shadow-sm">
+          <span className="text-5xl">🌙</span>
+          <p className="text-2xl font-black">Flaco, andá a dormir</p>
+          <p className="text-sm text-zinc-400">La próxima foto sale a las 9</p>
+        </div>
+      );
+    return (
+      <div className="overflow-hidden rounded-3xl bg-superficie shadow-sm ring-1 ring-borde">
+        {foto && <FotoAmpliable src={foto} alt="Recuerdos del grupo" />}
+        <div className="p-4">
+          <p className="text-xl font-bold leading-tight">📸 Recuerdos del grupo 🦟</p>
+        </div>
+      </div>
+    );
+  }
 
   if (esDeNoche(horaBA))
     return (

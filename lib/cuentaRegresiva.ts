@@ -84,17 +84,25 @@ export function esDeNoche(horaBA: number) {
   return horaBA < PRIMERA_HORA;
 }
 
+/** Día en que arrancó la rotación (32 días antes del Malariaso 2026). Desde acá se cuentan los turnos, para siempre. */
+export const INICIO_ROTACION = "2026-11-20";
+
+/** Días desde que arrancó la rotación (0 = el primer día) */
+export function diaDeRotacion(hoyBA: string) {
+  const [y, m, d] = hoyBA.split("-").map(Number);
+  const [y0, m0, d0] = INICIO_ROTACION.split("-").map(Number);
+  return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y0, m0 - 1, d0)) / 86_400_000);
+}
+
 /**
  * La foto de este momento: cambia cada 2 horas y recorre todas las fotos distintas
- * en orden antes de repetir (el turno sigue contando de un día al otro).
+ * en orden antes de repetir. Sigue después del Malariaso (como "Recuerdos del grupo").
  */
-export function fotoDelMomento(faltan: number, horaBA: number) {
+export function fotoDelMomento(hoyBA: string, horaBA: number) {
   if (esDeNoche(horaBA) || FOTOS_UNICAS.length === 0) return null;
+  const dia = diaDeRotacion(hoyBA);
+  if (dia < 0) return null;
   const turno = Math.floor((horaBA - PRIMERA_HORA) / CADA_HORAS);
-  const dia = PRIMER_DIA - faltan; // 0 = el primer día de la cuenta
-  const i =
-    (((dia * TURNOS_POR_DIA + turno) % FOTOS_UNICAS.length) +
-      FOTOS_UNICAS.length) %
-    FOTOS_UNICAS.length;
+  const i = (dia * TURNOS_POR_DIA + turno) % FOTOS_UNICAS.length;
   return rutaFoto(FOTOS_UNICAS[i]);
 }
