@@ -1,5 +1,5 @@
 import { FotoAmpliable } from "@/components/inicio/FotoAmpliable";
-import { diaDeRotacion, diasQueFaltan, esDeNoche, fotoDelMomento, FOTOS, NOMBRE_EVENTO, PRIMER_DIA, type FechaParaCuenta } from "@/lib/cuentaRegresiva";
+import { ANIO_EVENTO, anioDelEvento, diaDeRotacion, diasQueFaltan, esDeNoche, fotoDelMomento, FOTOS, NOMBRE_EVENTO, PRIMER_DIA, type FechaParaCuenta } from "@/lib/cuentaRegresiva";
 
 /**
  * Tarjeta grande en Inicio: "Faltan X días para El Malariaso" con una foto que cambia cada 2 horas (de noche, cartel).
@@ -20,7 +20,8 @@ export function CuentaRegresiva({
   const faltan = evento ? diasQueFaltan(evento, hoyBA) : null;
   const dur = Math.max(1, evento?.duracion_dias ?? 1);
   // en cuenta: desde 32 días antes hasta el último día del evento
-  const enCuenta = evento && faltan !== null && faltan <= PRIMER_DIA && faltan >= -(dur - 1);
+  const enCuenta =
+    evento && faltan !== null && faltan <= PRIMER_DIA && faltan >= -(dur - 1) && anioDelEvento(faltan, hoyBA) === ANIO_EVENTO;
   const foto = fotoDelMomento(hoyBA, horaBA);
 
   if (!enCuenta) {

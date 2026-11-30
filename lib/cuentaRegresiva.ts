@@ -15,6 +15,9 @@ export function rutaFoto(n: number) {
   return `/${CARPETA}/${String(n).padStart(2, "0")}.${GIFS.includes(n) ? "gif" : "jpg"}`;
 }
 
+/** Año del Malariaso al que apunta la cuenta. El próximo todavía no tiene fecha: hasta que se cambie, después de este solo hay "Recuerdos del grupo". */
+export const ANIO_EVENTO = 2026;
+
 /** El evento al que apunta la cuenta (se busca por nombre en las fechas del grupo) */
 export const NOMBRE_EVENTO = /malariaso/i;
 
@@ -35,6 +38,12 @@ export function diasQueFaltan(f: FechaParaCuenta, hoyBA: string) {
   if (inicio + (dur - 1) * 86_400_000 < hoy)
     inicio = Date.UTC(y + 1, f.mes - 1, f.dia);
   return Math.round((inicio - hoy) / 86_400_000);
+}
+
+/** Año de la próxima vez que empieza (o del que está en curso) */
+export function anioDelEvento(faltan: number, hoyBA: string) {
+  const [y, m, d] = hoyBA.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d) + faltan * 86_400_000).getUTCFullYear();
 }
 
 /** La foto para hoy: la del número exacto, o si falta, la más cercana ya pasada (número más alto) */
