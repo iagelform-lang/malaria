@@ -74,10 +74,10 @@ async function Contenido({
     supabase
       .from("juntadas")
       .select(
-        "id, nombre, lugar, comida, anfitrion_id, inicio_programado, iniciada_en, finalizada_en, puntos",
+        "id, nombre, lugar, comida, anfitrion_id, inicio_programado, iniciada_en, finalizada_en, puntos, tolerancia_min",
       )
       .eq("estado", "finalizada"),
-    supabase.from("asistencias").select("juntada_id, perfil_id, entrada"),
+    supabase.from("asistencias").select("juntada_id, perfil_id, entrada, salida"),
     supabase
       .from("confirmaciones")
       .select("juntada_id, perfil_id, va, hora_prometida"),

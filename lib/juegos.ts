@@ -81,16 +81,50 @@ export const nivelDe = (puntos: number) =>
  * Puntos por ir: cada uno suma los puntos de las juntadas terminadas a las que fue,
  * y los de los eventos del grupo (El Malariaso, cumpleaños) en los que marcó "Voy" y ya pasaron.
  */
+export type JuntadaPuntos = {
+  id: string;
+  puntos?: number | null;
+  iniciada_en?: string | null;
+  finalizada_en?: string | null;
+  tolerancia_min?: number | null;
+};
+export type AsistenciaPuntos = {
+  juntada_id: string;
+  perfil_id: string;
+  entrada?: string | null;
+  salida?: string | null;
+};
+
+/**
+ * Qué parte de la juntada estuvo cada uno (0 a 1). La tolerancia de la juntada se regala:
+ * si te perdiste menos que eso, cuenta como completa. Sin horarios, cuenta completa.
+ */
+export function partePresente(j: JuntadaPuntos, mias: AsistenciaPuntos[]) {
+  if (!j.iniciada_en || !j.finalizada_en) return 1;
+  const ini = new Date(j.iniciada_en).getTime();
+  const fin = new Date(j.finalizada_en).getTime();
+  const dur = (fin - ini) / 60000;
+  if (!(dur > 0) || mias.some((a) => !a.entrada)) return 1;
+  let min = 0;
+  for (const a of mias) {
+    const desde = Math.max(new Date(a.entrada!).getTime(), ini);
+    const hasta = Math.min(a.salida ? new Date(a.salida).getTime() : fin, fin);
+    if (hasta > desde) min += (hasta - desde) / 60000;
+  }
+  const tol = Number(j.tolerancia_min) || 0;
+  return Math.max(0, Math.min(1, (min + tol) / dur));
+}
+
 export function rankingPuntos(
-  juntadas: { id: string; puntos?: number | null }[],
-  asistencias: { juntada_id: string; perfil_id: string }[],
+  juntadas: JuntadaPuntos[],
+  asistencias: AsistenciaPuntos[],
   eventos: { id: number; puntos?: number | null }[] = [],
   voyEventos: { fecha_id: number; perfil_id: string; dia: string }[] = [],
   hoy = "9999-12-31",
   /** puntos extra dados a mano (suman o restan, no cuentan como juntada) */
   extras: { perfil_id: string; puntos: number }[] = [],
 ) {
-  const puntos = new Map(juntadas.map((j) => [j.id, Number(j.puntos) || 10]));
+  const porJuntada = new Map(juntadas.map((j) => [j.id, j]));
   const puntosEvento = new Map(eventos.map((e) => [e.id, Number(e.puntos) || 10]));
   const vistos = new Set<string>();
   const total = new Map<string, { puntos: number; juntadas: number }>();
@@ -100,12 +134,17 @@ export function rankingPuntos(
     x.juntadas++;
     total.set(perfil, x);
   };
+  // cada juntada suma en proporción al tiempo que estuviste (las entradas y salidas de una misma persona se suman)
+  const grupos = new Map<string, AsistenciaPuntos[]>();
   for (const a of asistencias) {
-    const p = puntos.get(a.juntada_id);
+    if (!porJuntada.has(a.juntada_id)) continue;
     const clave = `j|${a.juntada_id}|${a.perfil_id}`;
-    if (p === undefined || vistos.has(clave)) continue;
+    grupos.set(clave, [...(grupos.get(clave) ?? []), a]);
+  }
+  for (const [clave, mias] of grupos) {
+    const j = porJuntada.get(mias[0].juntada_id)!;
     vistos.add(clave);
-    sumar(a.perfil_id, p);
+    sumar(mias[0].perfil_id, Math.round((Number(j.puntos) || 10) * partePresente(j, mias)));
   }
   // un evento suma una vez por año aunque dure varios días (El Malariaso)
   for (const v of voyEventos) {

@@ -12,8 +12,9 @@ export type JW = {
   puntos?: number | null;
   iniciada_en: string | null;
   finalizada_en: string | null;
+  tolerancia_min?: number | null;
 };
-export type AW = { juntada_id: string; perfil_id: string; entrada: string };
+export type AW = { juntada_id: string; perfil_id: string; entrada: string; salida?: string | null };
 export type CW = {
   juntada_id: string;
   perfil_id: string;

@@ -64,9 +64,9 @@ async function Contenido() {
     supabase.from("v_estadisticas").select("*"),
     supabase
       .from("juntadas")
-      .select("id, nombre, inicio_programado, puntos")
+      .select("id, nombre, inicio_programado, puntos, iniciada_en, finalizada_en, tolerancia_min")
       .eq("estado", "finalizada"),
-    supabase.from("asistencias").select("juntada_id, perfil_id"),
+    supabase.from("asistencias").select("juntada_id, perfil_id, entrada, salida"),
     supabase.from("exclusiones_gasto").select("juntada_id, perfil_id"),
     supabase
       .from("consumos")

@@ -45,8 +45,11 @@ async function Contenido({ params }: { params: Promise<{ id: string }> }) {
     supabase.from("perfiles").select("id, apodo, rol, alias, oculto").eq("id", id).maybeSingle(),
     supabase.from("perfiles").select("id, apodo, activo, oculto"),
     supabase.from("v_estadisticas").select("*"),
-    supabase.from("juntadas").select("id, nombre, inicio_programado, puntos").eq("estado", "finalizada"),
-    supabase.from("asistencias").select("juntada_id, perfil_id"),
+    supabase
+      .from("juntadas")
+      .select("id, nombre, inicio_programado, puntos, iniciada_en, finalizada_en, tolerancia_min")
+      .eq("estado", "finalizada"),
+    supabase.from("asistencias").select("juntada_id, perfil_id, entrada, salida"),
     supabase.from("fechas_especiales").select("id, puntos"),
     supabase.from("fechas_asistencia").select("fecha_id, perfil_id, dia"),
     supabase.from("partidas").select("id, juego, resultado, torneo_id, partida_jugadores(perfil_id, gano)"),
