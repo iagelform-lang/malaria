@@ -5,7 +5,15 @@
 export const CARPETA = "cr-db6d31288d68";
 
 /** Números de foto cargados (días que faltan). Se completa al subir las fotos. */
-export const FOTOS: number[] = Array.from({ length: 104 }, (_, i) => i); // 00 a 32 (una por día) + 33 a 103 (las del grupo)
+export const FOTOS: number[] = Array.from({ length: 105 }, (_, i) => i); // 00 a 32 (una por día) + 33 a 104 (las del grupo)
+
+/** Fotos que son GIF animado: en la app se muestra el .gif; en el aviso, el .jpg (un cuadro quieto) */
+export const GIFS: number[] = [104];
+
+/** Ruta del archivo de una foto */
+export function rutaFoto(n: number) {
+  return `/${CARPETA}/${String(n).padStart(2, "0")}.${GIFS.includes(n) ? "gif" : "jpg"}`;
+}
 
 /** El evento al que apunta la cuenta (se busca por nombre en las fechas del grupo) */
 export const NOMBRE_EVENTO = /malariaso/i;
@@ -32,10 +40,10 @@ export function diasQueFaltan(f: FechaParaCuenta, hoyBA: string) {
 /** La foto para hoy: la del número exacto, o si falta, la más cercana ya pasada (número más alto) */
 export function fotoDelDia(faltan: number) {
   const n = Math.max(0, faltan);
-  if (FOTOS.includes(n)) return `/${CARPETA}/${String(n).padStart(2, "0")}.jpg`;
+  if (FOTOS.includes(n)) return rutaFoto(n);
   const anteriores = FOTOS.filter((x) => x > n).sort((a, b) => a - b);
   return anteriores.length
-    ? `/${CARPETA}/${String(anteriores[0]).padStart(2, "0")}.jpg`
+    ? rutaFoto(anteriores[0])
     : null;
 }
 
@@ -54,7 +62,7 @@ export const FOTOS_UNICAS: number[] = [
   51, 94, 3, 63, 56, 26, 90, 17, 67, 59, 42, 15, 92, 69, 58, 74, 48, 44, 68, 7,
   41, 75, 79, 71, 37, 66, 98, 18, 50, 60, 40, 31, 19, 95, 34, 84, 47, 1, 36, 87,
   45, 16, 38, 29, 61, 46, 101, 4, 35, 97, 5, 8, 9, 72, 2, 22, 89, 55, 81, 6, 73,
-  12, 20, 43, 100, 14, 96, 83, 85, 65, 99, 27, 28, 80, 70, 103, 64, 76, 62,
+  12, 20, 43, 100, 104, 14, 96, 83, 85, 65, 99, 27, 28, 80, 70, 103, 64, 76, 62,
 ].filter((n) => FOTOS.includes(n) && !REPETIDAS.includes(n));
 
 /** true de 0 a 9 de la mañana (hora de Buenos Aires): en lugar de foto, "andá a dormir" */
@@ -74,5 +82,5 @@ export function fotoDelMomento(faltan: number, horaBA: number) {
     (((dia * TURNOS_POR_DIA + turno) % FOTOS_UNICAS.length) +
       FOTOS_UNICAS.length) %
     FOTOS_UNICAS.length;
-  return `/${CARPETA}/${String(FOTOS_UNICAS[i]).padStart(2, "0")}.jpg`;
+  return rutaFoto(FOTOS_UNICAS[i]);
 }
