@@ -103,15 +103,24 @@ export function diaDeRotacion(hoyBA: string) {
   return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y0, m0 - 1, d0)) / 86_400_000);
 }
 
+/** Turno (contado desde el inicio de la rotación) desde el que salen 2 fotos por turno: el de las 19 del 30/11/2026 */
+export const TURNO_DOBLE = 85;
+
+/** Posición en FOTOS_UNICAS de la primera foto de un turno: 1 foto por turno hasta TURNO_DOBLE, después 2 */
+export function posicionDelTurno(turnoGlobal: number) {
+  return turnoGlobal < TURNO_DOBLE ? turnoGlobal : 2 * turnoGlobal - TURNO_DOBLE;
+}
+
 /**
- * La foto de este momento: cambia cada 2 horas y recorre todas las fotos distintas
- * en orden antes de repetir. Sigue después del Malariaso (como "Recuerdos del grupo").
+ * Las fotos de este momento (1 o 2): cambian cada 2 horas y recorren todas las fotos distintas
+ * en orden antes de repetir. Siguen después del Malariaso (como "Recuerdos del grupo").
  */
-export function fotoDelMomento(hoyBA: string, horaBA: number) {
-  if (esDeNoche(horaBA) || FOTOS_UNICAS.length === 0) return null;
+export function fotosDelMomento(hoyBA: string, horaBA: number): string[] {
+  if (esDeNoche(horaBA) || FOTOS_UNICAS.length === 0) return [];
   const dia = diaDeRotacion(hoyBA);
-  if (dia < 0) return null;
-  const turno = Math.floor((horaBA - PRIMERA_HORA) / CADA_HORAS);
-  const i = (dia * TURNOS_POR_DIA + turno) % FOTOS_UNICAS.length;
-  return rutaFoto(FOTOS_UNICAS[i]);
+  if (dia < 0) return [];
+  const turnoGlobal = dia * TURNOS_POR_DIA + Math.floor((horaBA - PRIMERA_HORA) / CADA_HORAS);
+  const p = posicionDelTurno(turnoGlobal);
+  const cuantas = turnoGlobal < TURNO_DOBLE ? 1 : 2;
+  return Array.from({ length: cuantas }, (_, k) => rutaFoto(FOTOS_UNICAS[(p + k) % FOTOS_UNICAS.length]));
 }

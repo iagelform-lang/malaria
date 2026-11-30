@@ -1,8 +1,8 @@
-import { FotoAmpliable } from "@/components/inicio/FotoAmpliable";
-import { ANIO_EVENTO, anioDelEvento, diaDeRotacion, diasQueFaltan, esDeNoche, fotoDelMomento, FOTOS, NOMBRE_EVENTO, PRIMER_DIA, type FechaParaCuenta } from "@/lib/cuentaRegresiva";
+import { FotosDeslizables } from "@/components/inicio/FotosDeslizables";
+import { ANIO_EVENTO, anioDelEvento, diaDeRotacion, diasQueFaltan, esDeNoche, fotosDelMomento, FOTOS, NOMBRE_EVENTO, PRIMER_DIA, type FechaParaCuenta } from "@/lib/cuentaRegresiva";
 
 /**
- * Tarjeta grande en Inicio: "Faltan X días para El Malariaso" con una foto que cambia cada 2 horas (de noche, cartel).
+ * Tarjeta grande en Inicio: "Faltan X días para El Malariaso" con fotos que cambian cada 2 horas (1 o 2 por turno) (de noche, cartel).
  * Fuera de la cuenta (después del evento) sigue como "Recuerdos del grupo" con la misma rotación.
  */
 export function CuentaRegresiva({
@@ -22,7 +22,7 @@ export function CuentaRegresiva({
   // en cuenta: desde 32 días antes hasta el último día del evento
   const enCuenta =
     evento && faltan !== null && faltan <= PRIMER_DIA && faltan >= -(dur - 1) && anioDelEvento(faltan, hoyBA) === ANIO_EVENTO;
-  const foto = fotoDelMomento(hoyBA, horaBA);
+  const fotos = fotosDelMomento(hoyBA, horaBA);
 
   if (!enCuenta) {
     if (esDeNoche(horaBA))
@@ -35,7 +35,7 @@ export function CuentaRegresiva({
       );
     return (
       <div className="overflow-hidden rounded-3xl bg-superficie shadow-sm ring-1 ring-borde">
-        {foto && <FotoAmpliable src={foto} alt="Recuerdos del grupo" />}
+        <FotosDeslizables srcs={fotos} alt="Recuerdos del grupo" />
         <div className="p-4">
           <p className="text-xl font-bold leading-tight">📸 Recuerdos del grupo 🦟</p>
         </div>
@@ -59,7 +59,7 @@ export function CuentaRegresiva({
 
   return (
     <div className="overflow-hidden rounded-3xl bg-superficie shadow-sm ring-1 ring-borde">
-      {foto && <FotoAmpliable src={foto} alt={`Cuenta regresiva: faltan ${faltan} días`} />}
+      <FotosDeslizables srcs={fotos} alt={`Cuenta regresiva: faltan ${faltan} días`} />
       <div className="flex items-center gap-4 p-4">
         {faltan > 0 ? (
           <>

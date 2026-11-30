@@ -52,10 +52,37 @@ export function AvisosEnVivo() {
         .subscribe();
     });
 
-    const alVolver = () => document.visibilityState === "visible" && contar();
+    // la app abierta en segundo plano quedaba con la pantalla vieja (por ejemplo, la foto de hace horas):
+    // al volver, o cuando cambia el turno de foto (cada 2 horas), se recarga lo que se ve
+    const turnoAhora = () => {
+      const h = Number(
+        new Intl.DateTimeFormat("en-GB", { timeZone: "America/Argentina/Buenos_Aires", hour: "2-digit", hourCycle: "h23" }).format(new Date()),
+      );
+      return `${new Date().toDateString()}-${h < 9 ? "noche" : Math.floor((h - 9) / 2)}`;
+    };
+    let turno = turnoAhora();
+    let ocultaDesde = 0;
+    const alVolver = () => {
+      if (document.visibilityState === "hidden") {
+        ocultaDesde = Date.now();
+        return;
+      }
+      contar();
+      if (ocultaDesde && Date.now() - ocultaDesde > 30_000) router.refresh();
+      ocultaDesde = 0;
+      turno = turnoAhora();
+    };
     document.addEventListener("visibilitychange", alVolver);
+    const reloj = setInterval(() => {
+      const t2 = turnoAhora();
+      if (t2 !== turno) {
+        turno = t2;
+        router.refresh();
+      }
+    }, 60_000);
     return () => {
       clearTimeout(t);
+      clearInterval(reloj);
       document.removeEventListener("visibilitychange", alVolver);
       if (canal) supabase.removeChannel(canal);
     };
