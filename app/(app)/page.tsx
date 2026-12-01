@@ -85,10 +85,14 @@ async function Listado() {
   // puntajes de la foto que está saliendo ahora (con nombre)
   const fotoActual = fotoNumeroDelMomento(hoyBA, horaBA);
   const apodoDe = new Map((perfs ?? []).map((p) => [p.id, p.apodo]));
-  const { data: puntajes } =
+  // (los puntajes de la foto actual llegan recién después de votar; la cantidad, siempre)
+  const [{ data: puntajes }, { data: cantidadVotos }] =
     fotoActual !== null
-      ? await supabase.from("fotos_puntajes").select("perfil_id, puntaje").eq("foto", fotoActual)
-      : { data: [] as { perfil_id: string; puntaje: number }[] };
+      ? await Promise.all([
+          supabase.from("fotos_puntajes").select("perfil_id, puntaje").eq("foto", fotoActual),
+          supabase.rpc("cantidad_votos_foto", { p_foto: fotoActual }),
+        ])
+      : [{ data: [] as { perfil_id: string; puntaje: number }[] }, { data: 0 }];
   const votosFoto = (puntajes ?? []).map((v) => ({ ...v, apodo: apodoDe.get(v.perfil_id) ?? "Alguien" }));
   const estoyAdentro = !!activa && activa.asistencias.some((a) => a.perfil_id === uid);
   // arrancó, dije que iba y todavía no me escanearon: el QR va primero
@@ -176,6 +180,7 @@ async function Listado() {
         horaBA={horaBA}
         votos={votosFoto}
         uid={uid ?? null}
+        cantidadVotos={Number(cantidadVotos ?? 0)}
       />
       <CartelAvisos />
       <CartelNovedades />

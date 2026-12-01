@@ -20,6 +20,7 @@ const MENSAJES: Record<string, string> = {
   PERFIL_INEXISTENTE: "No encontramos a esa persona.",
   NO_ES_LA_ACTUAL: "Esa foto ya cambió: puntuá la que está ahora.",
   PUNTAJE: "El puntaje va del 1 al 10.",
+  YA_VOTASTE: "Ya votaste esta foto: el voto no se cambia.",
 };
 
 export function mensajeError(error: { message?: string } | null | undefined) {

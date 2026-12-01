@@ -10,64 +10,99 @@ import { promedioTexto } from "@/lib/cuentaRegresiva";
 
 export type VotoFoto = { perfil_id: string; apodo: string; puntaje: number };
 
-/** Puntuar la foto que está saliendo ahora (1 a 10). Los votos se ven con nombre. */
-export function PuntajeFoto({ foto, votos, uid }: { foto: number; votos: VotoFoto[]; uid: string | null }) {
+/**
+ * Puntuar la foto que está saliendo ahora (1 a 10). El voto no se cambia,
+ * y los votos de los demás se ven recién después de votar.
+ */
+export function PuntajeFoto({
+  foto,
+  votos,
+  uid,
+  cantidad,
+}: {
+  foto: number;
+  /** votos visibles: vacío hasta que votás */
+  votos: VotoFoto[];
+  uid: string | null;
+  /** cuántos votaron (se ve aunque no hayas votado) */
+  cantidad: number;
+}) {
   const supabase = useMemo(() => crearClienteNavegador(), []);
   const router = useRouter();
   const [pendiente, empezar] = useTransition();
   const [elegido, setElegido] = useState<number | null>(null);
   const [error, setError] = useState("");
-  const mio = elegido ?? votos.find((v) => v.perfil_id === uid)?.puntaje ?? null;
+  const mio = votos.find((v) => v.perfil_id === uid)?.puntaje ?? null;
   const ordenados = [...votos].sort((a, b) => b.puntaje - a.puntaje || a.apodo.localeCompare(b.apodo));
 
-  function puntuar(n: number) {
+  function votar() {
+    if (elegido === null) return;
     setError("");
-    setElegido(n);
     empezar(async () => {
-      const { error } = await supabase.rpc("puntuar_foto", { p_foto: foto, p_puntaje: n });
-      if (error) {
-        setElegido(null);
-        setError(mensajeError(error));
-      }
+      const { error } = await supabase.rpc("puntuar_foto", { p_foto: foto, p_puntaje: elegido });
+      if (error) setError(mensajeError(error));
       router.refresh();
     });
   }
 
-  return (
-    <div className="flex flex-col gap-3 border-t border-borde p-4">
-      <div className="flex items-baseline justify-between">
-        <p className="font-semibold">{mio ? `Le pusiste ${mio}` : "¿Cuánto le ponés a esta foto?"}</p>
-        {votos.length > 0 && (
+  const ranking = (
+    <Link href="/fotos" className="flex items-center gap-1 self-start text-sm font-semibold text-acento">
+      Ranking de fotos <ChevronRight className="size-4" />
+    </Link>
+  );
+
+  if (mio !== null)
+    return (
+      <div className="flex flex-col gap-2 border-t border-borde p-4">
+        <div className="flex items-baseline justify-between">
+          <p className="font-semibold">Le pusiste {mio}</p>
           <p className="text-sm text-texto-suave">
             <span className="text-lg font-black text-acento">{promedioTexto(votos)}</span> · {votos.length}{" "}
             {votos.length === 1 ? "voto" : "votos"}
           </p>
-        )}
+        </div>
+        <p className="text-sm text-texto-suave">{ordenados.map((v) => `${v.apodo} ${v.puntaje}`).join(" · ")}</p>
+        {ranking}
+      </div>
+    );
+
+  return (
+    <div className="flex flex-col gap-3 border-t border-borde p-4">
+      <div>
+        <p className="font-semibold">¿Cuánto le ponés a esta foto?</p>
+        <p className="text-sm text-texto-suave">
+          {cantidad > 0
+            ? `Ya ${cantidad === 1 ? "votó 1" : `votaron ${cantidad}`}. Votá para ver los puntajes.`
+            : "Nadie votó todavía."}{" "}
+          El voto no se puede cambiar.
+        </p>
       </div>
       <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-10">
         {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
           <button
             key={n}
-            onClick={() => puntuar(n)}
+            onClick={() => setElegido(n)}
             disabled={pendiente}
-            aria-pressed={mio === n}
+            aria-pressed={elegido === n}
             className={`h-11 rounded-xl text-lg font-bold active:scale-95 disabled:opacity-60 ${
-              mio === n ? "bg-acento text-white" : "bg-fondo ring-1 ring-borde"
+              elegido === n ? "bg-acento text-white" : "bg-fondo ring-1 ring-borde"
             }`}
           >
             {n}
           </button>
         ))}
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      {ordenados.length > 0 && (
-        <p className="text-sm text-texto-suave">
-          {ordenados.map((v) => `${v.apodo} ${v.puntaje}`).join(" · ")}
-        </p>
+      {elegido !== null && (
+        <button
+          onClick={votar}
+          disabled={pendiente}
+          className="h-12 rounded-2xl bg-acento text-lg font-bold text-white active:scale-95 disabled:opacity-60"
+        >
+          {pendiente ? "Votando…" : `Votar ${elegido}`}
+        </button>
       )}
-      <Link href="/fotos" className="flex items-center gap-1 self-start text-sm font-semibold text-acento">
-        Ranking de fotos <ChevronRight className="size-4" />
-      </Link>
+      {error && <p className="text-sm text-red-600">{error}</p>}
+      {ranking}
     </div>
   );
 }

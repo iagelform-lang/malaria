@@ -7,7 +7,7 @@ export default function FotosPage() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-2xl font-bold">Ranking de fotos</h1>
-        <p className="text-sm text-texto-suave">Cada foto se puntúa del 1 al 10 mientras está saliendo en Inicio.</p>
+        <p className="text-sm text-texto-suave">Cada foto se puntúa del 1 al 10 mientras está saliendo en Inicio. La que está saliendo ahora aparece acá cuando la votás.</p>
       </div>
       <Suspense
         fallback={

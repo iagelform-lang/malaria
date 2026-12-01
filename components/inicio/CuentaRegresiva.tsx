@@ -12,6 +12,7 @@ export function CuentaRegresiva({
   horaBA,
   votos = [],
   uid = null,
+  cantidadVotos = 0,
 }: {
   fechas: FechaParaCuenta[];
   hoyBA: string;
@@ -19,6 +20,7 @@ export function CuentaRegresiva({
   /** puntajes de la foto actual */
   votos?: VotoFoto[];
   uid?: string | null;
+  cantidadVotos?: number;
 }) {
   if (FOTOS.length === 0) return null;
   if (diaDeRotacion(hoyBA) < 0) return null;
@@ -30,7 +32,7 @@ export function CuentaRegresiva({
     evento && faltan !== null && faltan <= PRIMER_DIA && faltan >= -(dur - 1) && anioDelEvento(faltan, hoyBA) === ANIO_EVENTO;
   const fotos = fotosDelMomento(hoyBA, horaBA);
   const numero = fotoNumeroDelMomento(hoyBA, horaBA);
-  const puntaje = numero !== null ? <PuntajeFoto key={numero} foto={numero} votos={votos} uid={uid} /> : null;
+  const puntaje = numero !== null ? <PuntajeFoto key={numero} foto={numero} votos={votos} uid={uid} cantidad={cantidadVotos} /> : null;
 
   if (!enCuenta) {
     if (esDeNoche(horaBA))
