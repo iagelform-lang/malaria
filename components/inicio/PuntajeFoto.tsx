@@ -6,15 +6,9 @@ import { ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { crearClienteNavegador } from "@/lib/supabase/client";
 import { mensajeError } from "@/lib/errores";
+import { promedioTexto } from "@/lib/cuentaRegresiva";
 
 export type VotoFoto = { perfil_id: string; apodo: string; puntaje: number };
-
-/** Formato "7,4" */
-export function promedioTexto(votos: { puntaje: number }[]) {
-  if (votos.length === 0) return "–";
-  const p = votos.reduce((s, v) => s + v.puntaje, 0) / votos.length;
-  return p.toLocaleString("es-AR", { maximumFractionDigits: 1 });
-}
 
 /** Puntuar la foto que está saliendo ahora (1 a 10). Los votos se ven con nombre. */
 export function PuntajeFoto({ foto, votos, uid }: { foto: number; votos: VotoFoto[]; uid: string | null }) {

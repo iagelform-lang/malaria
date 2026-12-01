@@ -146,3 +146,10 @@ export function fotoNumeroDelMomento(hoyBA: string, horaBA: number): number | nu
 export function rutaFotoQuieta(n: number) {
   return `/${CARPETA}/${String(n).padStart(2, "0")}.jpg`;
 }
+
+/** Promedio de puntajes en formato "7,4" (sirve en el servidor y en el navegador) */
+export function promedioTexto(votos: { puntaje: number }[]) {
+  if (votos.length === 0) return "–";
+  const p = votos.reduce((s, v) => s + v.puntaje, 0) / votos.length;
+  return p.toLocaleString("es-AR", { maximumFractionDigits: 1 });
+}

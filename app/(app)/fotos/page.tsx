@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { usuarioActual } from "@/lib/sesion";
-import { rutaFotoQuieta } from "@/lib/cuentaRegresiva";
-import { promedioTexto } from "@/components/inicio/PuntajeFoto";
+import { promedioTexto, rutaFotoQuieta } from "@/lib/cuentaRegresiva";
 
 export default function FotosPage() {
   return (
