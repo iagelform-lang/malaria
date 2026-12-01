@@ -10,6 +10,7 @@ import { CartelAvisos } from "@/components/inicio/CartelAvisos";
 import { CartelNovedades } from "@/components/inicio/CartelNovedades";
 import { QrLlegada } from "@/components/inicio/QrLlegada";
 import { CuentaRegresiva } from "@/components/inicio/CuentaRegresiva";
+import { fotoNumeroDelMomento } from "@/lib/cuentaRegresiva";
 
 export default function InicioPage() {
   return (
@@ -81,6 +82,14 @@ async function Listado() {
   const horaBA = Number(
     new Intl.DateTimeFormat("en-GB", { timeZone: "America/Argentina/Buenos_Aires", hour: "2-digit", hourCycle: "h23" }).format(ahora),
   );
+  // puntajes de la foto que está saliendo ahora (con nombre)
+  const fotoActual = fotoNumeroDelMomento(hoyBA, horaBA);
+  const apodoDe = new Map((perfs ?? []).map((p) => [p.id, p.apodo]));
+  const { data: puntajes } =
+    fotoActual !== null
+      ? await supabase.from("fotos_puntajes").select("perfil_id, puntaje").eq("foto", fotoActual)
+      : { data: [] as { perfil_id: string; puntaje: number }[] };
+  const votosFoto = (puntajes ?? []).map((v) => ({ ...v, apodo: apodoDe.get(v.perfil_id) ?? "Alguien" }));
   const estoyAdentro = !!activa && activa.asistencias.some((a) => a.perfil_id === uid);
   // arrancó, dije que iba y todavía no me escanearon: el QR va primero
   const dijeQueVoy = !!activa && activa.confirmaciones.some((c) => c.perfil_id === uid && c.va);
@@ -161,7 +170,13 @@ async function Listado() {
         </div>
       )}
 
-      <CuentaRegresiva fechas={(fechas as FechaEspecial[]) ?? []} hoyBA={hoyBA} horaBA={horaBA} />
+      <CuentaRegresiva
+        fechas={(fechas as FechaEspecial[]) ?? []}
+        hoyBA={hoyBA}
+        horaBA={horaBA}
+        votos={votosFoto}
+        uid={uid ?? null}
+      />
       <CartelAvisos />
       <CartelNovedades />
 

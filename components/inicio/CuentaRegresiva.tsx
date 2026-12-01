@@ -1,18 +1,24 @@
 import { FotosDeslizables } from "@/components/inicio/FotosDeslizables";
-import { ANIO_EVENTO, anioDelEvento, diaDeRotacion, diasQueFaltan, esDeNoche, fotosDelMomento, FOTOS, NOMBRE_EVENTO, PRIMER_DIA, type FechaParaCuenta } from "@/lib/cuentaRegresiva";
+import { PuntajeFoto, type VotoFoto } from "@/components/inicio/PuntajeFoto";
+import { ANIO_EVENTO, anioDelEvento, diaDeRotacion, diasQueFaltan, esDeNoche, fotoNumeroDelMomento, fotosDelMomento, FOTOS, NOMBRE_EVENTO, PRIMER_DIA, type FechaParaCuenta } from "@/lib/cuentaRegresiva";
 
 /**
- * Tarjeta grande en Inicio: "Faltan X días para El Malariaso" con fotos que cambian cada 2 horas (1 o 2 por turno) (de noche, cartel).
+ * Tarjeta grande en Inicio: "Faltan X días para El Malariaso" con fotos que cambian cada 2 horas (de noche, cartel).
  * Fuera de la cuenta (después del evento) sigue como "Recuerdos del grupo" con la misma rotación.
  */
 export function CuentaRegresiva({
   fechas,
   hoyBA,
   horaBA,
+  votos = [],
+  uid = null,
 }: {
   fechas: FechaParaCuenta[];
   hoyBA: string;
   horaBA: number;
+  /** puntajes de la foto actual */
+  votos?: VotoFoto[];
+  uid?: string | null;
 }) {
   if (FOTOS.length === 0) return null;
   if (diaDeRotacion(hoyBA) < 0) return null;
@@ -23,6 +29,8 @@ export function CuentaRegresiva({
   const enCuenta =
     evento && faltan !== null && faltan <= PRIMER_DIA && faltan >= -(dur - 1) && anioDelEvento(faltan, hoyBA) === ANIO_EVENTO;
   const fotos = fotosDelMomento(hoyBA, horaBA);
+  const numero = fotoNumeroDelMomento(hoyBA, horaBA);
+  const puntaje = numero !== null ? <PuntajeFoto key={numero} foto={numero} votos={votos} uid={uid} /> : null;
 
   if (!enCuenta) {
     if (esDeNoche(horaBA))
@@ -39,6 +47,7 @@ export function CuentaRegresiva({
         <div className="p-4">
           <p className="text-xl font-bold leading-tight">📸 Recuerdos del grupo 🦟</p>
         </div>
+        {puntaje}
       </div>
     );
   }
@@ -75,6 +84,7 @@ export function CuentaRegresiva({
           <p className="text-2xl font-black leading-tight">¡Arrancó {evento.nombre}! 🦟</p>
         )}
       </div>
+      {puntaje}
     </div>
   );
 }

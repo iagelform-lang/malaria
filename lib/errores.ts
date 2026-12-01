@@ -18,6 +18,8 @@ const MENSAJES: Record<string, string> = {
   SONDEO_INEXISTENTE: "Esa votación ya no existe.",
   FECHA_PASADA: "Esa fecha ya pasó: elegí otra.",
   PERFIL_INEXISTENTE: "No encontramos a esa persona.",
+  NO_ES_LA_ACTUAL: "Esa foto ya cambió: puntuá la que está ahora.",
+  PUNTAJE: "El puntaje va del 1 al 10.",
 };
 
 export function mensajeError(error: { message?: string } | null | undefined) {

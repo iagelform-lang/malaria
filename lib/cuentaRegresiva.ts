@@ -134,3 +134,15 @@ export function fotosDelMomento(hoyBA: string, horaBA: number): string[] {
   const cuantas = esTurnoDoble(turnoGlobal) ? 2 : 1;
   return Array.from({ length: cuantas }, (_, k) => rutaFoto(FOTOS_UNICAS[(p + k) % FOTOS_UNICAS.length]));
 }
+
+/** Número de la foto que está saliendo ahora (la primera, si hay 2), o null de noche: es la que se puede puntuar */
+export function fotoNumeroDelMomento(hoyBA: string, horaBA: number): number | null {
+  const ruta = fotosDelMomento(hoyBA, horaBA)[0];
+  const m = ruta?.match(/\/(\d+)\.(jpg|gif)$/);
+  return m ? Number(m[1]) : null;
+}
+
+/** Ruta de una foto para mostrar quieta (los GIF, en su cuadro .jpg) */
+export function rutaFotoQuieta(n: number) {
+  return `/${CARPETA}/${String(n).padStart(2, "0")}.jpg`;
+}
