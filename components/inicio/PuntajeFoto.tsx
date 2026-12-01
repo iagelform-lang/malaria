@@ -11,24 +11,21 @@ import { promedioTexto } from "@/lib/cuentaRegresiva";
 export type VotoFoto = { perfil_id: string; apodo: string; puntaje: number };
 
 /**
- * Puntuar una foto o video (1 a 10). El voto no se cambia,
- * y los votos de los demás se ven recién después de votar.
+ * Puntuar una foto o video (1 a 10). El voto no se cambia; los votos de todos se ven siempre, con nombre.
  */
 export function PuntajeFoto({
   clave,
   votos,
   uid,
-  cantidad,
   alVotar,
   conRanking = true,
 }: {
   /** "f:<número>" (fija) o "g:<id>" (galería) */
   clave: string;
-  /** votos visibles: vacío hasta que votás */
   votos: VotoFoto[];
   uid: string | null;
-  /** cuántos votaron (se ve aunque no hayas votado) */
-  cantidad: number;
+  /** cuántos votaron (ya no hace falta: los votos se ven siempre) */
+  cantidad?: number;
   /** qué hacer después de votar (por defecto, recargar la pantalla) */
   alVotar?: () => void;
   conRanking?: boolean;
@@ -76,12 +73,18 @@ export function PuntajeFoto({
   return (
     <div className="flex flex-col gap-3 border-t border-borde p-4">
       <div>
-        <p className="font-semibold">¿Cuánto le ponés?</p>
+        <div className="flex items-baseline justify-between">
+          <p className="font-semibold">¿Cuánto le ponés?</p>
+          {votos.length > 0 && (
+            <p className="text-sm text-texto-suave">
+              <span className="text-lg font-black text-acento">{promedioTexto(votos)}</span> · {votos.length}{" "}
+              {votos.length === 1 ? "voto" : "votos"}
+            </p>
+          )}
+        </div>
         <p className="text-sm text-texto-suave">
-          {cantidad > 0
-            ? `Ya ${cantidad === 1 ? "votó 1" : `votaron ${cantidad}`}. Votá para ver los puntajes.`
-            : "Nadie votó todavía."}{" "}
-          El voto no se puede cambiar.
+          {votos.length > 0 ? ordenados.map((v) => `${v.apodo} ${v.puntaje}`).join(" · ") : "Nadie votó todavía."} El voto no
+          se puede cambiar.
         </p>
       </div>
       <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-10">
