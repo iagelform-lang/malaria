@@ -61,7 +61,7 @@ function fechaCorta(iso: string) {
   return new Date(iso).toLocaleDateString("es-AR", { day: "numeric", month: "short", timeZone: "America/Argentina/Buenos_Aires" });
 }
 
-/** Galería del grupo: cada uno sube fotos y videos cortos; lo subido entra a la rotación de Inicio */
+/** Galería del grupo: cada uno sube fotos y videos cortos; lo subido se mezcla al azar en la rotación de Inicio */
 export function GaleriaFotos({
   items,
   apodos,
@@ -165,8 +165,8 @@ export function GaleriaFotos({
           )}
         </button>
         <p className="text-sm text-texto-suave">
-          Lo que subas sale en Inicio (con aviso a todos) en los próximos turnos, de a uno. Videos de hasta {MAX_SEG_VIDEO}{" "}
-          segundos y {MAX_MB_VIDEO} MB. Hasta 10 por vez.
+          Lo que subas se mezcla al azar con las fotos de Inicio (con aviso a todos): puede tardar días en salir. Videos de
+          hasta {MAX_SEG_VIDEO} segundos y {MAX_MB_VIDEO} MB. Hasta 10 por vez.
         </p>
         <input
           ref={entrada}
