@@ -11,21 +11,27 @@ import { promedioTexto } from "@/lib/cuentaRegresiva";
 export type VotoFoto = { perfil_id: string; apodo: string; puntaje: number };
 
 /**
- * Puntuar la foto que está saliendo ahora (1 a 10). El voto no se cambia,
+ * Puntuar una foto o video (1 a 10). El voto no se cambia,
  * y los votos de los demás se ven recién después de votar.
  */
 export function PuntajeFoto({
-  foto,
+  clave,
   votos,
   uid,
   cantidad,
+  alVotar,
+  conRanking = true,
 }: {
-  foto: number;
+  /** "f:<número>" (fija) o "g:<id>" (galería) */
+  clave: string;
   /** votos visibles: vacío hasta que votás */
   votos: VotoFoto[];
   uid: string | null;
   /** cuántos votaron (se ve aunque no hayas votado) */
   cantidad: number;
+  /** qué hacer después de votar (por defecto, recargar la pantalla) */
+  alVotar?: () => void;
+  conRanking?: boolean;
 }) {
   const supabase = useMemo(() => crearClienteNavegador(), []);
   const router = useRouter();
@@ -39,14 +45,15 @@ export function PuntajeFoto({
     if (elegido === null) return;
     setError("");
     empezar(async () => {
-      const { error } = await supabase.rpc("puntuar_foto", { p_foto: foto, p_puntaje: elegido });
+      const { error } = await supabase.rpc("puntuar", { p_clave: clave, p_puntaje: elegido });
       if (error) setError(mensajeError(error));
-      router.refresh();
+      if (alVotar) alVotar();
+      else router.refresh();
     });
   }
 
-  const ranking = (
-    <Link href="/fotos" className="flex items-center gap-1 self-start text-sm font-semibold text-acento">
+  const ranking = conRanking && (
+    <Link href="/fotos/ranking" className="flex items-center gap-1 self-start text-sm font-semibold text-acento">
       Ranking de fotos <ChevronRight className="size-4" />
     </Link>
   );
@@ -69,7 +76,7 @@ export function PuntajeFoto({
   return (
     <div className="flex flex-col gap-3 border-t border-borde p-4">
       <div>
-        <p className="font-semibold">¿Cuánto le ponés a esta foto?</p>
+        <p className="font-semibold">¿Cuánto le ponés?</p>
         <p className="text-sm text-texto-suave">
           {cantidad > 0
             ? `Ya ${cantidad === 1 ? "votó 1" : `votaron ${cantidad}`}. Votá para ver los puntajes.`

@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Dices, Home, Map as IconoMapa, QrCode, Users } from "lucide-react";
+import { BarChart3, Dices, Home, Images, Map as IconoMapa, QrCode, Users } from "lucide-react";
 
 const ITEMS = [
   { href: "/", etiqueta: "Inicio", Icono: Home },
+  { href: "/fotos", etiqueta: "Fotos", Icono: Images },
   { href: "/juegos", etiqueta: "Juegos", Icono: Dices },
   { href: "/grupo", etiqueta: "Grupo", Icono: Users },
   { href: "/mapa", etiqueta: "Mapa", Icono: IconoMapa },
@@ -28,7 +29,7 @@ function NavDinamica() {
 function Nav({ ruta }: { ruta: string }) {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-borde bg-fondo/90 backdrop-blur pb-seguro">
-      <ul className="mx-auto grid max-w-md grid-cols-6">
+      <ul className="mx-auto grid max-w-md grid-cols-7">
         {ITEMS.map(({ href, etiqueta, Icono }) => {
           const activo = href === "/" ? ruta === "/" : ruta.startsWith(href);
           return (

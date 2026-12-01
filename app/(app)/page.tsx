@@ -10,7 +10,17 @@ import { CartelAvisos } from "@/components/inicio/CartelAvisos";
 import { CartelNovedades } from "@/components/inicio/CartelNovedades";
 import { QrLlegada } from "@/components/inicio/QrLlegada";
 import { CuentaRegresiva } from "@/components/inicio/CuentaRegresiva";
-import { fotoNumeroDelMomento } from "@/lib/cuentaRegresiva";
+import { esDeNoche, rutaFoto } from "@/lib/cuentaRegresiva";
+import { urlGaleria, type MediaTurno } from "@/lib/galeria";
+
+type FilaTurno = {
+  clave: string;
+  tipo: "foto" | "video";
+  foto: number | null;
+  ruta: string | null;
+  portada: string | null;
+  perfil_id: string | null;
+};
 
 export default function InicioPage() {
   return (
@@ -82,17 +92,27 @@ async function Listado() {
   const horaBA = Number(
     new Intl.DateTimeFormat("en-GB", { timeZone: "America/Argentina/Buenos_Aires", hour: "2-digit", hourCycle: "h23" }).format(ahora),
   );
-  // puntajes de la foto que está saliendo ahora (con nombre)
-  const fotoActual = fotoNumeroDelMomento(hoyBA, horaBA);
+  // lo que sale en este turno (foto fija o algo de la galería) y sus votos (llegan recién después de votar)
   const apodoDe = new Map((perfs ?? []).map((p) => [p.id, p.apodo]));
-  // (los puntajes de la foto actual llegan recién después de votar; la cantidad, siempre)
-  const [{ data: puntajes }, { data: cantidadVotos }] =
-    fotoActual !== null
-      ? await Promise.all([
-          supabase.from("fotos_puntajes").select("perfil_id, puntaje").eq("foto", fotoActual),
-          supabase.rpc("cantidad_votos_foto", { p_foto: fotoActual }),
-        ])
-      : [{ data: [] as { perfil_id: string; puntaje: number }[] }, { data: 0 }];
+  const { data: filasTurno } = esDeNoche(horaBA) ? { data: [] } : await supabase.rpc("media_del_turno");
+  const t = (filasTurno as FilaTurno[] | null)?.[0];
+  const media: MediaTurno | null = !t
+    ? null
+    : t.foto !== null
+      ? { clave: t.clave, tipo: "foto", src: rutaFoto(t.foto) }
+      : {
+          clave: t.clave,
+          tipo: t.tipo,
+          src: urlGaleria(t.ruta!),
+          portada: t.portada ? urlGaleria(t.portada) : undefined,
+          autor: apodoDe.get(t.perfil_id!) ?? "alguien",
+        };
+  const [{ data: puntajes }, { data: cantidadVotos }] = media
+    ? await Promise.all([
+        supabase.from("fotos_puntajes").select("perfil_id, puntaje").eq("clave", media.clave),
+        supabase.rpc("cantidad_votos", { p_clave: media.clave }),
+      ])
+    : [{ data: [] as { perfil_id: string; puntaje: number }[] }, { data: 0 }];
   const votosFoto = (puntajes ?? []).map((v) => ({ ...v, apodo: apodoDe.get(v.perfil_id) ?? "Alguien" }));
   const estoyAdentro = !!activa && activa.asistencias.some((a) => a.perfil_id === uid);
   // arrancó, dije que iba y todavía no me escanearon: el QR va primero
@@ -178,6 +198,7 @@ async function Listado() {
         fechas={(fechas as FechaEspecial[]) ?? []}
         hoyBA={hoyBA}
         horaBA={horaBA}
+        media={media}
         votos={votosFoto}
         uid={uid ?? null}
         cantidadVotos={Number(cantidadVotos ?? 0)}
