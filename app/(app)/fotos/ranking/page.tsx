@@ -8,7 +8,7 @@ export default function RankingFotosPage() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-2xl font-bold">Ranking de fotos</h1>
-        <p className="text-sm text-texto-suave">Las fotos fijas se puntúan mientras salen en Inicio; las de la galería, cuando quieran. Lo que no votaste todavía (la de ahora y las de la galería) aparece acá cuando lo votás. Para entrar al ranking, una foto necesita 3 votos.</p>
+        <p className="text-sm text-texto-suave">Cada foto se vota mientras sale en Inicio. La que está saliendo ahora aparece acá cuando la votás. Para entrar al ranking, una foto necesita 3 votos.</p>
       </div>
       <Suspense
         fallback={
@@ -65,7 +65,7 @@ async function Ranking() {
   if (filas.length === 0)
     return (
       <p className="rounded-2xl bg-superficie p-6 text-center text-texto-suave ring-1 ring-borde">
-        Todavía nadie puntuó ninguna foto. Votá la que está saliendo en Inicio o las de la galería.
+        Todavía nadie puntuó ninguna foto. Votá la que está saliendo en Inicio.
       </p>
     );
 

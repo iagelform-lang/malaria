@@ -34,17 +34,22 @@ export default function FotosPage() {
 
 async function Contenido() {
   const { supabase, uid, esAdmin } = await usuarioActual();
-  const [{ data: items }, { data: perfiles }] = await Promise.all([
-    supabase
-      .from("galeria")
-      .select("id, perfil_id, tipo, ruta, portada, duracion_s, creado_en")
-      .order("creado_en", { ascending: false }),
+  // galería oculta: cada uno ve lo que subió; los admins ven todo (para poder borrar algo que no va)
+  let consulta = supabase
+    .from("galeria")
+    .select("id, perfil_id, tipo, ruta, portada, duracion_s, creado_en")
+    .order("creado_en", { ascending: false });
+  if (!esAdmin) consulta = consulta.eq("perfil_id", uid ?? "");
+  const [{ data: items }, { data: perfiles }, { data: salieron }] = await Promise.all([
+    consulta,
     supabase.from("perfiles").select("id, apodo"),
+    supabase.from("turnos_foto").select("galeria_id").not("galeria_id", "is", null),
   ]);
   return (
     <GaleriaFotos
       items={(items as ItemGaleria[] | null) ?? []}
       apodos={Object.fromEntries((perfiles ?? []).map((p) => [p.id, p.apodo]))}
+      salieron={(salieron ?? []).map((t) => t.galeria_id as string)}
       uid={uid ?? null}
       esAdmin={!!esAdmin}
     />

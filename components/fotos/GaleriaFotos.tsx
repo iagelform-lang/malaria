@@ -1,10 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ImagePlus, Loader2, Play, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { crearClienteNavegador } from "@/lib/supabase/client";
-import { PuntajeFoto, type VotoFoto } from "@/components/inicio/PuntajeFoto";
 import {
   BUCKET_GALERIA,
   MAX_MB_VIDEO,
@@ -61,15 +60,21 @@ function fechaCorta(iso: string) {
   return new Date(iso).toLocaleDateString("es-AR", { day: "numeric", month: "short", timeZone: "America/Argentina/Buenos_Aires" });
 }
 
-/** Galería del grupo: cada uno sube fotos y videos cortos; lo subido se mezcla al azar en la rotación de Inicio */
+/**
+ * Subir fotos y videos para las fotos diarias de Inicio. Es una galería oculta: lo subido se mezcla al azar
+ * en la rotación, nadie lo ve antes de que salga y se vota en su turno. Acá cada uno ve lo suyo (los admins, todo).
+ */
 export function GaleriaFotos({
   items,
   apodos,
+  salieron,
   uid,
   esAdmin,
 }: {
   items: ItemGaleria[];
   apodos: Record<string, string>;
+  /** ids de lo que ya salió en Inicio */
+  salieron: string[];
   uid: string | null;
   esAdmin: boolean;
 }) {
@@ -165,8 +170,8 @@ export function GaleriaFotos({
           )}
         </button>
         <p className="text-sm text-texto-suave">
-          Lo que subas se mezcla al azar con las fotos de Inicio (con aviso a todos): puede tardar días en salir. Videos de
-          hasta {MAX_SEG_VIDEO} segundos y {MAX_MB_VIDEO} MB. Hasta 10 por vez.
+          Lo que subas se mezcla al azar con las fotos diarias de Inicio (con aviso a todos) y se vota en su turno. Nadie lo
+          ve antes de que salga. Videos de hasta {MAX_SEG_VIDEO} segundos y {MAX_MB_VIDEO} MB. Hasta 10 por vez.
         </p>
         <input
           ref={entrada}
@@ -185,8 +190,9 @@ export function GaleriaFotos({
         )}
       </div>
 
+      <h2 className="text-lg font-bold">{esAdmin ? "Todo lo subido (lo ven solo los admins)" : "Lo que subiste"}</h2>
       {items.length === 0 ? (
-        <p className="text-center text-texto-suave">Todavía nadie subió nada. ¡Arrancá vos!</p>
+        <p className="text-center text-texto-suave">Todavía no hay nada. ¡Subí la primera!</p>
       ) : (
         <div className="grid grid-cols-3 gap-1.5">
           {items.map((it) => (
@@ -198,6 +204,13 @@ export function GaleriaFotos({
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- miniatura del bucket */}
               <img src={miniaturaGaleria(it)} alt="" loading="lazy" className="size-full object-cover" />
+              <span
+                className={`absolute left-1 top-1 rounded-full px-1.5 py-0.5 text-[11px] font-semibold text-white ${
+                  salieron.includes(it.id) ? "bg-acento" : "bg-black/60"
+                }`}
+              >
+                {salieron.includes(it.id) ? "Ya salió" : "En espera"}
+              </span>
               {it.tipo === "video" && (
                 <span className="absolute bottom-1 right-1 flex items-center gap-0.5 rounded-full bg-black/60 px-1.5 py-0.5 text-[11px] font-semibold text-white">
                   <Play className="size-3 fill-white" /> {Math.round(it.duracion_s ?? 0)}s
@@ -212,8 +225,7 @@ export function GaleriaFotos({
         <Visor
           item={abierto}
           autor={apodos[abierto.perfil_id] ?? "alguien"}
-          apodos={apodos}
-          uid={uid}
+          salio={salieron.includes(abierto.id)}
           puedeBorrar={abierto.perfil_id === uid || esAdmin}
           alCerrar={() => setAbierto(null)}
           alBorrar={() => {
@@ -229,45 +241,29 @@ export function GaleriaFotos({
 function Visor({
   item,
   autor,
-  apodos,
-  uid,
+  salio,
   puedeBorrar,
   alCerrar,
   alBorrar,
 }: {
   item: ItemGaleria;
   autor: string;
-  apodos: Record<string, string>;
-  uid: string | null;
+  salio: boolean;
   puedeBorrar: boolean;
   alCerrar: () => void;
   alBorrar: () => void;
 }) {
   const supabase = useMemo(() => crearClienteNavegador(), []);
-  const clave = `g:${item.id}`;
-  const [votos, setVotos] = useState<VotoFoto[]>([]);
-  const [cantidad, setCantidad] = useState(0);
   const [borrando, setBorrando] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
 
-  const cargarVotos = useCallback(async () => {
-    const [{ data: filas }, { data: n }] = await Promise.all([
-      supabase.from("fotos_puntajes").select("perfil_id, puntaje").eq("clave", clave),
-      supabase.rpc("cantidad_votos", { p_clave: clave }),
-    ]);
-    setVotos((filas ?? []).map((v) => ({ ...v, apodo: apodos[v.perfil_id] ?? "Alguien" })));
-    setCantidad(Number(n ?? 0));
-  }, [supabase, clave, apodos]);
-
   useEffect(() => {
-    const t = setTimeout(cargarVotos, 0);
     const previo = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
-      clearTimeout(t);
       document.body.style.overflow = previo;
     };
-  }, [cargarVotos]);
+  }, []);
 
   async function borrar() {
     setBorrando(true);
@@ -303,7 +299,11 @@ function Visor({
         )}
       </div>
       <div className="m-3 overflow-hidden rounded-2xl bg-superficie">
-        <PuntajeFoto clave={clave} votos={votos} uid={uid} cantidad={cantidad} alVotar={cargarVotos} conRanking={false} />
+        <p className="p-4 text-sm text-texto-suave">
+          {salio
+            ? "Ya salió en Inicio. Sus votos están en el Ranking."
+            : "Todavía no salió: está esperando su turno en las fotos diarias."}
+        </p>
         {puedeBorrar && (
           <div className="border-t border-borde p-4">
             {confirmar ? (
