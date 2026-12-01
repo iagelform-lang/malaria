@@ -7,7 +7,7 @@ export default function FotosPage() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-2xl font-bold">Ranking de fotos</h1>
-        <p className="text-sm text-texto-suave">Cada foto se puntúa del 1 al 10 mientras está saliendo en Inicio. La que está saliendo ahora aparece acá cuando la votás.</p>
+        <p className="text-sm text-texto-suave">Cada foto se puntúa del 1 al 10 mientras está saliendo en Inicio. La que está saliendo ahora aparece acá cuando la votás. Para entrar al ranking, una foto necesita 3 votos.</p>
       </div>
       <Suspense
         fallback={
@@ -23,6 +23,9 @@ export default function FotosPage() {
     </div>
   );
 }
+
+/** Votos mínimos para entrar al ranking (con menos, van a "Con pocos votos") */
+const MIN_VOTOS = 3;
 
 type Fila = { foto: number; votos: { apodo: string; puntaje: number }[]; promedio: number };
 
@@ -54,11 +57,37 @@ async function Ranking() {
       </p>
     );
 
+  const principales = filas.filter((f) => f.votos.length >= MIN_VOTOS);
+  const pocos = filas.filter((f) => f.votos.length < MIN_VOTOS);
+
+  return (
+    <div className="flex flex-col gap-6">
+      {principales.length > 0 ? (
+        <Lista filas={principales} numerada />
+      ) : (
+        <p className="rounded-2xl bg-superficie p-6 text-center text-texto-suave ring-1 ring-borde">
+          Todavía ninguna foto llegó a {MIN_VOTOS} votos.
+        </p>
+      )}
+      {pocos.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-lg font-bold">Con pocos votos</h2>
+          <p className="-mt-1 text-sm text-texto-suave">
+            Menos de {MIN_VOTOS} votos: no entran al ranking hasta llegar a {MIN_VOTOS}.
+          </p>
+          <Lista filas={pocos} />
+        </section>
+      )}
+    </div>
+  );
+}
+
+function Lista({ filas, numerada = false }: { filas: Fila[]; numerada?: boolean }) {
   return (
     <ol className="flex flex-col gap-2">
       {filas.map((f, i) => (
         <li key={f.foto} className="flex items-center gap-3 rounded-2xl bg-superficie p-2 pr-4 ring-1 ring-borde">
-          <span className="w-7 text-center text-lg font-black text-texto-suave">{i + 1}</span>
+          {numerada && <span className="w-7 text-center text-lg font-black text-texto-suave">{i + 1}</span>}
           {/* eslint-disable-next-line @next/next/no-img-element -- foto estática ya optimizada */}
           <img src={rutaFotoQuieta(f.foto)} alt={`Foto ${f.foto}`} loading="lazy" className="size-20 shrink-0 rounded-xl object-cover" />
           <div className="min-w-0 flex-1">
