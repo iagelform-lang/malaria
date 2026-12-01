@@ -103,16 +103,26 @@ export function diaDeRotacion(hoyBA: string) {
   return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y0, m0 - 1, d0)) / 86_400_000);
 }
 
-/** Turno (contado desde el inicio de la rotación) desde el que salen 2 fotos por turno: el de las 19 del 30/11/2026 */
+/**
+ * El 30/11/2026 hubo 3 turnos con 2 fotos (19, 21 y 23 hs): del turno TURNO_DOBLE al FIN_DOBLE (sin incluirlo).
+ * Antes y después, 1 foto por turno; las posiciones siguen corridas para no repetir las que ya salieron.
+ */
 export const TURNO_DOBLE = 85;
+export const FIN_DOBLE = 88;
 
-/** Posición en FOTOS_UNICAS de la primera foto de un turno: 1 foto por turno hasta TURNO_DOBLE, después 2 */
+function esTurnoDoble(turnoGlobal: number) {
+  return turnoGlobal >= TURNO_DOBLE && turnoGlobal < FIN_DOBLE;
+}
+
+/** Posición en FOTOS_UNICAS de la primera foto de un turno */
 export function posicionDelTurno(turnoGlobal: number) {
-  return turnoGlobal < TURNO_DOBLE ? turnoGlobal : 2 * turnoGlobal - TURNO_DOBLE;
+  if (turnoGlobal < TURNO_DOBLE) return turnoGlobal;
+  if (turnoGlobal < FIN_DOBLE) return 2 * turnoGlobal - TURNO_DOBLE;
+  return turnoGlobal + (FIN_DOBLE - TURNO_DOBLE);
 }
 
 /**
- * Las fotos de este momento (1 o 2): cambian cada 2 horas y recorren todas las fotos distintas
+ * Las fotos de este momento (1, salvo los 3 turnos dobles del 30/11): cambian cada 2 horas y recorren todas las fotos distintas
  * en orden antes de repetir. Siguen después del Malariaso (como "Recuerdos del grupo").
  */
 export function fotosDelMomento(hoyBA: string, horaBA: number): string[] {
@@ -121,6 +131,6 @@ export function fotosDelMomento(hoyBA: string, horaBA: number): string[] {
   if (dia < 0) return [];
   const turnoGlobal = dia * TURNOS_POR_DIA + Math.floor((horaBA - PRIMERA_HORA) / CADA_HORAS);
   const p = posicionDelTurno(turnoGlobal);
-  const cuantas = turnoGlobal < TURNO_DOBLE ? 1 : 2;
+  const cuantas = esTurnoDoble(turnoGlobal) ? 2 : 1;
   return Array.from({ length: cuantas }, (_, k) => rutaFoto(FOTOS_UNICAS[(p + k) % FOTOS_UNICAS.length]));
 }
