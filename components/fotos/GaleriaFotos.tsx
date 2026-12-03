@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ImagePlus, Loader2, Play, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { crearClienteNavegador } from "@/lib/supabase/client";
+import { PantallaCompleta } from "@/components/ui/PantallaCompleta";
 import {
   BUCKET_GALERIA,
   MAX_MB_VIDEO,
@@ -257,14 +258,6 @@ function Visor({
   const [borrando, setBorrando] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
 
-  useEffect(() => {
-    const previo = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previo;
-    };
-  }, []);
-
   async function borrar() {
     setBorrando(true);
     const { error } = await supabase.from("galeria").delete().eq("id", item.id);
@@ -274,7 +267,7 @@ function Visor({
   }
 
   return (
-    <div role="dialog" aria-label="Foto de la galería" className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-black/95">
+    <PantallaCompleta alCerrar={alCerrar} etiqueta="Foto de la galería" className="flex flex-col overflow-y-auto bg-black/95">
       <div className="flex items-center justify-between p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white">
         <p className="text-sm">
           {item.tipo === "video" ? "🎬 Video" : "📸 Foto"} de <b>{autor}</b> · {fechaCorta(item.creado_en)}
@@ -328,6 +321,6 @@ function Visor({
           </div>
         )}
       </div>
-    </div>
+    </PantallaCompleta>
   );
 }

@@ -1,21 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { X } from "lucide-react";
+import { PantallaCompleta } from "@/components/ui/PantallaCompleta";
 
 /** La foto entera dentro de la tarjeta; al tocarla se abre en pantalla completa */
 export function FotoAmpliable({ src, alt }: { src: string; alt: string }) {
   const [abierta, setAbierta] = useState(false);
-
-  // con la foto abierta, la página de atrás no se mueve
-  useEffect(() => {
-    if (!abierta) return;
-    const previo = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previo;
-    };
-  }, [abierta]);
 
   return (
     <>
@@ -31,11 +22,11 @@ export function FotoAmpliable({ src, alt }: { src: string; alt: string }) {
       </button>
 
       {abierta && (
-        <div
-          role="dialog"
-          aria-label={alt}
+        <PantallaCompleta
+          alCerrar={() => setAbierta(false)}
+          etiqueta={alt}
           onClick={() => setAbierta(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-2"
+          className="flex items-center justify-center bg-black/95 p-2"
         >
           <button
             onClick={() => setAbierta(false)}
@@ -46,7 +37,7 @@ export function FotoAmpliable({ src, alt }: { src: string; alt: string }) {
           </button>
           {/* eslint-disable-next-line @next/next/no-img-element -- foto estática ya optimizada */}
           <img src={src} alt={alt} className="max-h-full max-w-full object-contain" />
-        </div>
+        </PantallaCompleta>
       )}
     </>
   );
