@@ -8,7 +8,7 @@ import { IconoMasu } from "@/components/ui/IconoMasu";
 const ITEMS = [
   { href: "/", etiqueta: "Inicio", Icono: Home },
   { href: "/fotos", etiqueta: "Fotos", Icono: Images },
-  { href: "/masu", etiqueta: "Masu", Icono: IconoMasu },
+  { href: "/masu", etiqueta: "+U", Icono: IconoMasu },
   { href: "/juegos", etiqueta: "Juegos", Icono: Dices },
   { href: "/grupo", etiqueta: "Grupo", Icono: Users },
   { href: "/mapa", etiqueta: "Mapa", Icono: IconoMapa },

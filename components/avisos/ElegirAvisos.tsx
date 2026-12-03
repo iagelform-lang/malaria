@@ -14,6 +14,7 @@ const GRUPOS = [
   { clave: "wrapped", titulo: "Wrapped del año", tipos: ["wrapped"] },
   { clave: "cuenta", titulo: "Cuenta regresiva del Malariaso (cada foto nueva, de 9 a 23)", tipos: ["cuenta"] },
   { clave: "puntos", titulo: "Cuando te dan o te sacan puntos", tipos: ["puntos"] },
+  { clave: "masu", titulo: "+U: cuántos porros te fumaste, al terminar una juntada", tipos: ["masu"] },
 ];
 
 /** Interruptores para elegir qué avisos suenan en el celular */
