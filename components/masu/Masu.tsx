@@ -13,7 +13,7 @@ export type FilaMasu = {
   creado_en: string;
   juntada_id: string | null;
 };
-type Perfil = { id: string; apodo: string; activo: boolean };
+type Perfil = { id: string; apodo: string; activo: boolean; oculto?: boolean };
 
 /** 3.5 → "3½", 0.5 → "½" */
 export function porros(n: number) {
@@ -89,7 +89,7 @@ export function Masu({
   const totalDe = new Map<string, number>();
   for (const f of enPeriodo) totalDe.set(f.perfil_id, (totalDe.get(f.perfil_id) ?? 0) + f.cantidad);
   const tabla = perfiles
-    .filter((p) => p.activo || totalDe.has(p.id))
+    .filter((p) => !p.oculto && (p.activo || totalDe.has(p.id)))
     .map((p) => ({ ...p, total: totalDe.get(p.id) ?? 0 }))
     .sort((a, b) => b.total - a.total || a.apodo.localeCompare(b.apodo));
   const totalGrupo = enPeriodo.reduce((s, f) => s + f.cantidad, 0);

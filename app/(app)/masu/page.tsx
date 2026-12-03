@@ -36,7 +36,7 @@ const DESDE_PREGUNTA = "2026-12-03T00:00:00-03:00";
 async function Contenido() {
   const { supabase, uid, esAdmin } = await usuarioActual();
   const [{ data: perfiles }, { data: filas }, { data: fui }] = await Promise.all([
-    supabase.from("perfiles").select("id, apodo, activo").order("apodo"),
+    supabase.from("perfiles").select("id, apodo, activo, oculto").order("apodo"),
     supabase
       .from("masu")
       .select("id, perfil_id, cantidad, sumado_por, creado_en, juntada_id")
