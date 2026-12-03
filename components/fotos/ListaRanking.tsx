@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { X } from "lucide-react";
 import { promedioTexto } from "@/lib/cuentaRegresiva";
-import { PantallaCompleta } from "@/components/ui/PantallaCompleta";
+import { BotonCerrar, PantallaCompleta } from "@/components/ui/PantallaCompleta";
 
 export type FilaRanking = {
   clave: string;
@@ -52,13 +51,11 @@ export function ListaRanking({ filas, numerada = false }: { filas: FilaRanking[]
 
 function VerFoto({ fila, puesto, alCerrar }: { fila: FilaRanking; puesto: number | null; alCerrar: () => void }) {
   return (
-    <PantallaCompleta alCerrar={alCerrar} etiqueta="Foto del ranking" className="flex flex-col overflow-y-auto bg-black/95">
-      <div className="flex items-center justify-between p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white">
-        <p className="font-semibold">{puesto ? `Puesto ${puesto}` : "Con pocos votos"}</p>
-        <button onClick={alCerrar} aria-label="Cerrar" className="flex items-center gap-1 rounded-full bg-white/15 px-3 py-2 text-sm font-semibold">
-          <X className="size-4" /> Cerrar
-        </button>
-      </div>
+    <PantallaCompleta alCerrar={alCerrar} etiqueta="Foto del ranking" className="flex flex-col overflow-y-auto">
+      <BotonCerrar alCerrar={alCerrar} />
+      <p className="p-3 pr-32 pt-[calc(env(safe-area-inset-top)+1.4rem)] font-semibold text-white">
+        {puesto ? `Puesto ${puesto}` : "Con pocos votos"}
+      </p>
       <div className="flex min-h-[45vh] flex-1 items-center justify-center px-2">
         {fila.esVideo ? (
           <video src={fila.grande} poster={fila.img} controls playsInline className="max-h-[65vh] max-w-full" />

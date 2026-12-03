@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { X } from "lucide-react";
-import { PantallaCompleta } from "@/components/ui/PantallaCompleta";
+import { BotonCerrar, PantallaCompleta } from "@/components/ui/PantallaCompleta";
 
 /** La foto entera dentro de la tarjeta; al tocarla se abre en pantalla completa */
 export function FotoAmpliable({ src, alt }: { src: string; alt: string }) {
@@ -26,15 +25,9 @@ export function FotoAmpliable({ src, alt }: { src: string; alt: string }) {
           alCerrar={() => setAbierta(false)}
           etiqueta={alt}
           onClick={() => setAbierta(false)}
-          className="flex items-center justify-center bg-black/95 p-2"
+          className="flex items-center justify-center p-2"
         >
-          <button
-            onClick={() => setAbierta(false)}
-            aria-label="Cerrar"
-            className="absolute right-3 top-[calc(env(safe-area-inset-top)+0.75rem)] flex items-center gap-1 rounded-full bg-white/15 px-3 py-2 text-sm font-semibold text-white"
-          >
-            <X className="size-4" /> Cerrar
-          </button>
+          <BotonCerrar alCerrar={() => setAbierta(false)} />
           {/* eslint-disable-next-line @next/next/no-img-element -- foto estática ya optimizada */}
           <img src={src} alt={alt} className="max-h-full max-w-full object-contain" />
         </PantallaCompleta>

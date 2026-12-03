@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ImagePlus, Loader2, Play, Trash2, X } from "lucide-react";
+import { ImagePlus, Loader2, Play, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { crearClienteNavegador } from "@/lib/supabase/client";
-import { PantallaCompleta } from "@/components/ui/PantallaCompleta";
+import { BotonCerrar, PantallaCompleta } from "@/components/ui/PantallaCompleta";
 import {
   BUCKET_GALERIA,
   MAX_MB_VIDEO,
@@ -267,15 +267,11 @@ function Visor({
   }
 
   return (
-    <PantallaCompleta alCerrar={alCerrar} etiqueta="Foto de la galería" className="flex flex-col overflow-y-auto bg-black/95">
-      <div className="flex items-center justify-between p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white">
-        <p className="text-sm">
-          {item.tipo === "video" ? "🎬 Video" : "📸 Foto"} de <b>{autor}</b> · {fechaCorta(item.creado_en)}
-        </p>
-        <button onClick={alCerrar} aria-label="Cerrar" className="flex items-center gap-1 rounded-full bg-white/15 px-3 py-2 text-sm font-semibold">
-          <X className="size-4" /> Cerrar
-        </button>
-      </div>
+    <PantallaCompleta alCerrar={alCerrar} etiqueta="Foto de la galería" className="flex flex-col overflow-y-auto">
+      <BotonCerrar alCerrar={alCerrar} />
+      <p className="p-3 pr-32 pt-[calc(env(safe-area-inset-top)+1.4rem)] text-sm text-white">
+        {item.tipo === "video" ? "🎬 Video" : "📸 Foto"} de <b>{autor}</b> · {fechaCorta(item.creado_en)}
+      </p>
       <div className="flex min-h-[50vh] flex-1 items-center justify-center px-2">
         {item.tipo === "video" ? (
           <video
