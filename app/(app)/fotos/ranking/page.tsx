@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { usuarioActual } from "@/lib/sesion";
-import { promedioTexto, rutaFotoQuieta } from "@/lib/cuentaRegresiva";
-import { miniaturaGaleria } from "@/lib/galeria";
+import { rutaFoto, rutaFotoQuieta } from "@/lib/cuentaRegresiva";
+import { miniaturaGaleria, urlGaleria } from "@/lib/galeria";
+import { ListaRanking, type FilaRanking as Fila } from "@/components/fotos/ListaRanking";
 
 export default function RankingFotosPage() {
   return (
@@ -28,7 +29,6 @@ export default function RankingFotosPage() {
 /** Votos mínimos para entrar al ranking (con menos, van a "Con pocos votos") */
 const MIN_VOTOS = 3;
 
-type Fila = { clave: string; img: string; esVideo: boolean; votos: { apodo: string; puntaje: number }[]; promedio: number };
 
 async function Ranking() {
   const { supabase } = await usuarioActual();
@@ -48,12 +48,14 @@ async function Ranking() {
   const filas: Fila[] = [...porClave.entries()]
     .flatMap(([clave, votos]) => {
       const g = deGaleria.get(clave);
-      const img = clave.startsWith("f:") ? rutaFotoQuieta(Number(clave.slice(2))) : g ? miniaturaGaleria(g) : null;
+      const n = clave.startsWith("f:") ? Number(clave.slice(2)) : null;
+      const img = n !== null ? rutaFotoQuieta(n) : g ? miniaturaGaleria(g) : null;
       if (!img) return [];
       return [
         {
           clave,
           img,
+          grande: n !== null ? rutaFoto(n) : urlGaleria(g!.ruta),
           esVideo: g?.tipo === "video",
           votos: votos.sort((a, b) => b.puntaje - a.puntaje || a.apodo.localeCompare(b.apodo)),
           promedio: votos.reduce((s, v) => s + v.puntaje, 0) / votos.length,
@@ -75,7 +77,7 @@ async function Ranking() {
   return (
     <div className="flex flex-col gap-6">
       {principales.length > 0 ? (
-        <Lista filas={principales} numerada />
+        <ListaRanking filas={principales} numerada />
       ) : (
         <p className="rounded-2xl bg-superficie p-6 text-center text-texto-suave ring-1 ring-borde">
           Todavía ninguna foto llegó a {MIN_VOTOS} votos.
@@ -87,32 +89,9 @@ async function Ranking() {
           <p className="-mt-1 text-sm text-texto-suave">
             Menos de {MIN_VOTOS} votos: no entran al ranking hasta llegar a {MIN_VOTOS}.
           </p>
-          <Lista filas={pocos} />
+          <ListaRanking filas={pocos} />
         </section>
       )}
     </div>
-  );
-}
-
-function Lista({ filas, numerada = false }: { filas: Fila[]; numerada?: boolean }) {
-  return (
-    <ol className="flex flex-col gap-2">
-      {filas.map((f, i) => (
-        <li key={f.clave} className="flex items-center gap-3 rounded-2xl bg-superficie p-2 pr-4 ring-1 ring-borde">
-          {numerada && <span className="w-7 text-center text-lg font-black text-texto-suave">{i + 1}</span>}
-          {/* eslint-disable-next-line @next/next/no-img-element -- foto estática ya optimizada */}
-          <img src={f.img} alt={f.esVideo ? "Video" : "Foto"} loading="lazy" className="size-20 shrink-0 rounded-xl object-cover" />
-          <div className="min-w-0 flex-1">
-            <p className="text-2xl font-black text-acento">
-              {promedioTexto(f.votos)}
-              <span className="ml-1 text-sm font-normal text-texto-suave">
-                · {f.votos.length} {f.votos.length === 1 ? "voto" : "votos"}
-              </span>
-            </p>
-            <p className="truncate text-sm text-texto-suave">{f.votos.map((v) => `${v.apodo} ${v.puntaje}`).join(" · ")}</p>
-          </div>
-        </li>
-      ))}
-    </ol>
   );
 }
