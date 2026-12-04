@@ -5,6 +5,7 @@ import { ImagePlus, Loader2, Play, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { crearClienteNavegador } from "@/lib/supabase/client";
 import { BotonCerrar, PantallaCompleta } from "@/components/ui/PantallaCompleta";
+import { FotoConZoom } from "@/components/ui/FotoConZoom";
 import {
   BUCKET_GALERIA,
   MAX_MB_VIDEO,
@@ -283,8 +284,7 @@ function Visor({
             className="max-h-[70vh] max-w-full"
           />
         ) : (
-          // eslint-disable-next-line @next/next/no-img-element -- foto del bucket
-          <img src={urlGaleria(item.ruta)} alt={`Foto de ${autor}`} className="max-h-[70vh] max-w-full object-contain" />
+          <FotoConZoom src={urlGaleria(item.ruta)} alt={`Foto de ${autor}`} className="h-[70vh] w-full" />
         )}
       </div>
       <div className="m-3 overflow-hidden rounded-2xl bg-superficie">

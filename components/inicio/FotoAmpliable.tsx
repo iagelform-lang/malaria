@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BotonCerrar, PantallaCompleta } from "@/components/ui/PantallaCompleta";
+import { FotoConZoom } from "@/components/ui/FotoConZoom";
 
 /** La foto entera dentro de la tarjeta; al tocarla se abre en pantalla completa */
 export function FotoAmpliable({ src, alt }: { src: string; alt: string }) {
@@ -28,8 +29,10 @@ export function FotoAmpliable({ src, alt }: { src: string; alt: string }) {
           className="flex items-center justify-center p-2"
         >
           <BotonCerrar alCerrar={() => setAbierta(false)} />
-          {/* eslint-disable-next-line @next/next/no-img-element -- foto estática ya optimizada */}
-          <img src={src} alt={alt} className="max-h-full max-w-full object-contain" />
+          <FotoConZoom src={src} alt={alt} className="size-full" />
+          <p className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1rem)] text-center text-xs text-white/60">
+            Pellizcá o tocá dos veces para hacer zoom
+          </p>
         </PantallaCompleta>
       )}
     </>

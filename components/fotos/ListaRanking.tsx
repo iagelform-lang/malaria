@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { promedioTexto } from "@/lib/cuentaRegresiva";
 import { BotonCerrar, PantallaCompleta } from "@/components/ui/PantallaCompleta";
+import { FotoConZoom } from "@/components/ui/FotoConZoom";
 
 export type FilaRanking = {
   clave: string;
@@ -60,8 +61,7 @@ function VerFoto({ fila, puesto, alCerrar }: { fila: FilaRanking; puesto: number
         {fila.esVideo ? (
           <video src={fila.grande} poster={fila.img} controls playsInline className="max-h-[65vh] max-w-full" />
         ) : (
-          // eslint-disable-next-line @next/next/no-img-element -- foto estática ya optimizada
-          <img src={fila.grande} alt="Foto" className="max-h-[65vh] max-w-full object-contain" />
+          <FotoConZoom src={fila.grande} alt="Foto" className="h-[65vh] w-full" />
         )}
       </div>
       <div className="m-3 rounded-2xl bg-superficie p-4">
