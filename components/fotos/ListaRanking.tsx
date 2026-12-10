@@ -4,6 +4,7 @@ import { useState } from "react";
 import { promedioTexto } from "@/lib/cuentaRegresiva";
 import { BotonCerrar, PantallaCompleta } from "@/components/ui/PantallaCompleta";
 import { FotoConZoom } from "@/components/ui/FotoConZoom";
+import { ComentariosFoto } from "@/components/fotos/ComentariosFoto";
 
 export type FilaRanking = {
   clave: string;
@@ -17,7 +18,15 @@ export type FilaRanking = {
 };
 
 /** Lista del ranking: al tocar una foto se abre en grande con el voto de cada uno */
-export function ListaRanking({ filas, numerada = false }: { filas: FilaRanking[]; numerada?: boolean }) {
+export function ListaRanking({
+  filas,
+  numerada = false,
+  uid = null,
+}: {
+  filas: FilaRanking[];
+  numerada?: boolean;
+  uid?: string | null;
+}) {
   const [abierta, setAbierta] = useState<{ fila: FilaRanking; puesto: number | null } | null>(null);
 
   return (
@@ -45,19 +54,29 @@ export function ListaRanking({ filas, numerada = false }: { filas: FilaRanking[]
           </li>
         ))}
       </ol>
-      {abierta && <VerFoto fila={abierta.fila} puesto={abierta.puesto} alCerrar={() => setAbierta(null)} />}
+      {abierta && <VerFoto fila={abierta.fila} puesto={abierta.puesto} uid={uid} alCerrar={() => setAbierta(null)} />}
     </>
   );
 }
 
-function VerFoto({ fila, puesto, alCerrar }: { fila: FilaRanking; puesto: number | null; alCerrar: () => void }) {
+function VerFoto({
+  fila,
+  puesto,
+  uid,
+  alCerrar,
+}: {
+  fila: FilaRanking;
+  puesto: number | null;
+  uid: string | null;
+  alCerrar: () => void;
+}) {
   return (
     <PantallaCompleta alCerrar={alCerrar} etiqueta="Foto del ranking" className="flex flex-col overflow-y-auto">
       <BotonCerrar alCerrar={alCerrar} />
       <p className="p-3 pr-32 pt-[calc(env(safe-area-inset-top)+1.4rem)] font-semibold text-white">
         {puesto ? `Puesto ${puesto}` : "Con pocos votos"}
       </p>
-      <div className="flex min-h-[45vh] flex-1 items-center justify-center px-2">
+      <div className="flex shrink-0 items-center justify-center px-2">
         {fila.esVideo ? (
           <video src={fila.grande} poster={fila.img} controls playsInline className="max-h-[65vh] max-w-full" />
         ) : (
@@ -80,6 +99,9 @@ function VerFoto({ fila, puesto, alCerrar }: { fila: FilaRanking; puesto: number
             </li>
           ))}
         </ul>
+        <div className="mt-3 border-t border-borde pt-3">
+          <ComentariosFoto clave={fila.clave} uid={uid} />
+        </div>
       </div>
     </PantallaCompleta>
   );

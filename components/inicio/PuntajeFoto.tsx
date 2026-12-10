@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { crearClienteNavegador } from "@/lib/supabase/client";
 import { mensajeError } from "@/lib/errores";
 import { promedioTexto } from "@/lib/cuentaRegresiva";
+import { ComentariosFoto } from "@/components/fotos/ComentariosFoto";
 
 export type VotoFoto = { perfil_id: string; apodo: string; puntaje: number };
 
@@ -70,6 +71,9 @@ export function PuntajeFoto({
         </div>
         <p className="text-sm text-texto-suave">{ordenados.map((v) => `${v.apodo} ${v.puntaje}`).join(" · ")}</p>
         {ranking}
+        <div className="mt-2 border-t border-borde pt-3">
+          <ComentariosFoto clave={clave} uid={uid} />
+        </div>
       </div>
     );
 
@@ -81,7 +85,7 @@ export function PuntajeFoto({
           {cantidad > 0
             ? `Ya ${cantidad === 1 ? "votó 1" : `votaron ${cantidad}`}. Votá para ver los puntajes.`
             : "Nadie votó todavía."}{" "}
-          El voto no se puede cambiar.
+          El voto no se puede cambiar. Después de votar podés ver y escribir comentarios.
         </p>
       </div>
       <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-10">

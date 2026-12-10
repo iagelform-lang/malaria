@@ -273,7 +273,7 @@ function Visor({
       <p className="p-3 pr-32 pt-[calc(env(safe-area-inset-top)+1.4rem)] text-sm text-white">
         {item.tipo === "video" ? "🎬 Video" : "📸 Foto"} de <b>{autor}</b> · {fechaCorta(item.creado_en)}
       </p>
-      <div className="flex min-h-[50vh] flex-1 items-center justify-center px-2">
+      <div className="flex shrink-0 items-center justify-center px-2">
         {item.tipo === "video" ? (
           <video
             src={urlGaleria(item.ruta)}

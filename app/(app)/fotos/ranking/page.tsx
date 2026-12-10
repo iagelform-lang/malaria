@@ -31,7 +31,7 @@ const MIN_VOTOS = 3;
 
 
 async function Ranking() {
-  const { supabase } = await usuarioActual();
+  const { supabase, uid } = await usuarioActual();
   const [{ data: puntajes }, { data: perfiles }, { data: galeria }] = await Promise.all([
     supabase.from("fotos_puntajes").select("clave, perfil_id, puntaje"),
     supabase.from("perfiles").select("id, apodo"),
@@ -77,7 +77,7 @@ async function Ranking() {
   return (
     <div className="flex flex-col gap-6">
       {principales.length > 0 ? (
-        <ListaRanking filas={principales} numerada />
+        <ListaRanking filas={principales} numerada uid={uid ?? null} />
       ) : (
         <p className="rounded-2xl bg-superficie p-6 text-center text-texto-suave ring-1 ring-borde">
           Todavía ninguna foto llegó a {MIN_VOTOS} votos.
@@ -89,7 +89,7 @@ async function Ranking() {
           <p className="-mt-1 text-sm text-texto-suave">
             Menos de {MIN_VOTOS} votos: no entran al ranking hasta llegar a {MIN_VOTOS}.
           </p>
-          <ListaRanking filas={pocos} />
+          <ListaRanking filas={pocos} uid={uid ?? null} />
         </section>
       )}
     </div>
