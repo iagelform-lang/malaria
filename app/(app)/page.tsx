@@ -10,6 +10,7 @@ import { CartelAvisos } from "@/components/inicio/CartelAvisos";
 import { CartelNovedades } from "@/components/inicio/CartelNovedades";
 import { QrLlegada } from "@/components/inicio/QrLlegada";
 import { CuentaRegresiva } from "@/components/inicio/CuentaRegresiva";
+import { AnunciosInicio, type Anuncio } from "@/components/anuncios/AnunciosInicio";
 import { esDeNoche, rutaFoto } from "@/lib/cuentaRegresiva";
 import { urlGaleria, type MediaTurno } from "@/lib/galeria";
 
@@ -72,7 +73,7 @@ async function Listado() {
       supabase.from("juntadas").select(campos).eq("estado", "propuesta").order("inicio_programado"),
       supabase.from("fechas_especiales").select("id, nombre, dia, mes, desde_anio, lugar, creado_por, duracion_dias, puntos"),
       supabase.from("fechas_asistencia").select("fecha_id, perfil_id, dia"),
-      supabase.from("perfiles").select("id, apodo"),
+      supabase.from("perfiles").select("id, apodo, puede_votar_fotos"),
       supabase
         .from("sondeos")
         .select("id, nombre, sondeo_opciones(id, sondeo_votos(perfil_id))")
@@ -127,6 +128,19 @@ async function Listado() {
     miToken = data?.token ?? null;
     hayCasa = !!casa;
   }
+  // anuncios de los admins (7 días)
+  const { data: filasAnuncios } = await supabase
+    .from("anuncios")
+    .select("id, titulo, texto, autor_id, creado_en")
+    .gt("vence_en", new Date().toISOString())
+    .order("creado_en", { ascending: false });
+  const anuncios: Anuncio[] = (filasAnuncios ?? []).map((a) => ({
+    id: a.id,
+    titulo: a.titulo,
+    texto: a.texto,
+    creado_en: a.creado_en,
+    autor: apodoDe.get(a.autor_id) ?? "un admin",
+  }));
   const porResponder = pendientes.filter((j) => j.id !== activa?.id);
   const idsPendientes = new Set(porResponder.map((j) => j.id));
   const proximas = prox.filter((j) => !idsPendientes.has(j.id));
@@ -134,6 +148,7 @@ async function Listado() {
 
   return (
     <div className="flex flex-col gap-6">
+      <AnunciosInicio anuncios={anuncios} />
       {activa && miToken && <QrLlegada uid={uid!} token={miToken} nombre={activa.nombre} juntadaId={activa.id} hayCasa={hayCasa} />}
       {/* 1. Lo que está pasando ahora */}
       {activa && estoyAdentro && (
@@ -202,6 +217,7 @@ async function Listado() {
         votos={votosFoto}
         uid={uid ?? null}
         cantidadVotos={Number(cantidadVotos ?? 0)}
+        puedeVotar={(perfs ?? []).find((p) => p.id === uid)?.puede_votar_fotos !== false}
       />
       <CartelAvisos />
       <CartelNovedades />

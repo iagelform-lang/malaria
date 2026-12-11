@@ -15,6 +15,7 @@ export function CuentaRegresiva({
   votos = [],
   uid = null,
   cantidadVotos = 0,
+  puedeVotar = true,
 }: {
   /** lo que sale en este turno (foto fija o algo de la galería) */
   media?: MediaTurno | null;
@@ -25,6 +26,7 @@ export function CuentaRegresiva({
   votos?: VotoFoto[];
   uid?: string | null;
   cantidadVotos?: number;
+  puedeVotar?: boolean;
 }) {
   if (FOTOS.length === 0) return null;
   if (diaDeRotacion(hoyBA) < 0) return null;
@@ -34,7 +36,7 @@ export function CuentaRegresiva({
   // en cuenta: desde 32 días antes hasta el último día del evento
   const enCuenta =
     evento && faltan !== null && faltan <= PRIMER_DIA && faltan >= -(dur - 1) && anioDelEvento(faltan, hoyBA) === ANIO_EVENTO;
-  const puntaje = media ? <PuntajeFoto key={media.clave} clave={media.clave} votos={votos} uid={uid} cantidad={cantidadVotos} /> : null;
+  const puntaje = media ? <PuntajeFoto key={media.clave} clave={media.clave} votos={votos} uid={uid} cantidad={cantidadVotos} puedeVotar={puedeVotar} /> : null;
   const autor = media?.autor ? (
     <p className="text-sm text-texto-suave">
       {media.tipo === "video" ? "🎬 Video" : "📸 Foto"} de {media.autor}

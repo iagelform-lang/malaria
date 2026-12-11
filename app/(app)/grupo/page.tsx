@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { usuarioActual } from "@/lib/sesion";
+import { AnunciosAdmin } from "@/components/anuncios/AnunciosAdmin";
 import { ListaGrupo, type Miembro } from "@/components/grupo/ListaGrupo";
 import { FechasGrupo } from "@/components/fechas/FechasGrupo";
 import type { FechaEspecial } from "@/lib/fechas";
@@ -26,10 +27,13 @@ export default function GrupoPage() {
 async function Contenido() {
   const { supabase, uid, esAdmin } = await usuarioActual();
 
-  const [{ data: perfiles }, { data: asistencias }, { data: fechas }] = await Promise.all([
-    supabase.from("perfiles").select("id, apodo, rol, activo, creado_en").eq("oculto", false).order("apodo"),
+  const [{ data: perfiles }, { data: asistencias }, { data: fechas }, { data: anuncios }] = await Promise.all([
+    supabase.from("perfiles").select("id, apodo, rol, activo, creado_en, puede_votar_fotos").eq("oculto", false).order("apodo"),
     supabase.from("asistencias").select("perfil_id, juntada_id, salida"),
     supabase.from("fechas_especiales").select("id, nombre, dia, mes, desde_anio, lugar, creado_por, duracion_dias, puntos"),
+    esAdmin
+      ? supabase.from("anuncios").select("id, titulo, texto, creado_en, vence_en").order("creado_en", { ascending: false }).limit(10)
+      : Promise.resolve({ data: [] }),
   ]);
 
   const juntadasPorPerfil = new Map<string, Set<string>>();
@@ -48,10 +52,12 @@ async function Contenido() {
     creado_en: p.creado_en,
     juntadas: juntadasPorPerfil.get(p.id)?.size ?? 0,
     presente: presentes.has(p.id),
+    puedeVotarFotos: p.puede_votar_fotos !== false,
   }));
 
   return (
     <div className="flex flex-col gap-8">
+      {esAdmin && <AnunciosAdmin anuncios={anuncios ?? []} />}
       <FechasGrupo fechas={(fechas as FechaEspecial[]) ?? []} esAdmin={esAdmin} uid={uid ?? ""} />
       <ListaGrupo miembros={miembros} uid={uid ?? ""} esAdmin={esAdmin} />
     </div>

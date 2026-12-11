@@ -21,6 +21,7 @@ const MENSAJES: Record<string, string> = {
   NO_ES_LA_ACTUAL: "Esa foto ya cambió: puntuá la que está ahora.",
   PUNTAJE: "El puntaje va del 1 al 10.",
   FOTO_INEXISTENTE: "Esa foto ya no está (la borraron).",
+  NO_PUEDE_VOTAR: "No tenés habilitado votar fotos (lo decide un admin).",
   YA_VOTASTE: "Ya votaste esta foto: el voto no se cambia.",
 };
 

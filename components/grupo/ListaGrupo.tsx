@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronRight, Loader2, ShieldCheck, ShieldOff, UserCheck, UserX, X } from "lucide-react";
+import { ChevronRight, Image as ImageIcon, ImageOff, Loader2, ShieldCheck, ShieldOff, UserCheck, UserX, X } from "lucide-react";
 import { crearClienteNavegador } from "@/lib/supabase/client";
 import { mensajeError } from "@/lib/errores";
 import { fechaCorta } from "@/lib/tiempo";
@@ -17,15 +17,21 @@ export type Miembro = {
   creado_en: string;
   juntadas: number;
   presente: boolean;
+  puedeVotarFotos: boolean;
 };
 
-type Accion = { perfilId: string; tipo: "hacerAdmin" | "quitarAdmin" | "desactivar" | "reactivar" };
+type Accion = {
+  perfilId: string;
+  tipo: "hacerAdmin" | "quitarAdmin" | "desactivar" | "reactivar" | "sacarVotoFotos" | "darVotoFotos";
+};
 
 const TEXTOS: Record<Accion["tipo"], { boton: string; confirmar: string; ok: string }> = {
   hacerAdmin: { boton: "Hacer admin", confirmar: "Sí, hacer admin", ok: "ahora es admin." },
   quitarAdmin: { boton: "Quitar admin", confirmar: "Sí, quitar admin", ok: "ya no es admin." },
   desactivar: { boton: "Desactivar", confirmar: "Sí, desactivar", ok: "fue desactivado." },
   reactivar: { boton: "Reactivar", confirmar: "Sí, reactivar", ok: "volvió al grupo." },
+  sacarVotoFotos: { boton: "Sacar voto de fotos", confirmar: "Sí, que no vote fotos", ok: "ya no puede votar fotos." },
+  darVotoFotos: { boton: "Dejar votar fotos", confirmar: "Sí, que vote fotos", ok: "ya puede votar fotos." },
 };
 
 export function ListaGrupo({ miembros, uid, esAdmin }: { miembros: Miembro[]; uid: string; esAdmin: boolean }) {
@@ -43,7 +49,9 @@ export function ListaGrupo({ miembros, uid, esAdmin }: { miembros: Miembro[]; ui
     setOcupado(true);
     setAviso(null);
     const { error } =
-      a.tipo === "hacerAdmin" || a.tipo === "quitarAdmin"
+      a.tipo === "sacarVotoFotos" || a.tipo === "darVotoFotos"
+        ? await supabase.rpc("cambiar_puede_votar_fotos", { p_perfil_id: a.perfilId, p_valor: a.tipo === "darVotoFotos" })
+        : a.tipo === "hacerAdmin" || a.tipo === "quitarAdmin"
         ? await supabase.rpc("cambiar_rol", {
             p_perfil_id: a.perfilId,
             p_rol: a.tipo === "hacerAdmin" ? "admin" : "invitado",
@@ -60,7 +68,11 @@ export function ListaGrupo({ miembros, uid, esAdmin }: { miembros: Miembro[]; ui
     const esYo = m.id === uid;
     const acciones: Accion["tipo"][] = !m.activo
       ? ["reactivar"]
-      : [m.rol === "admin" ? "quitarAdmin" : "hacerAdmin", ...(esYo ? [] : (["desactivar"] as const))];
+      : [
+          m.rol === "admin" ? "quitarAdmin" : "hacerAdmin",
+          m.puedeVotarFotos ? "sacarVotoFotos" : "darVotoFotos",
+          ...(esYo ? [] : (["desactivar"] as const)),
+        ];
     const puedeTocar = esAdmin;
 
     return (
@@ -79,6 +91,9 @@ export function ListaGrupo({ miembros, uid, esAdmin }: { miembros: Miembro[]; ui
             <p className="flex items-center gap-2 font-medium">
               <span className="truncate">{m.apodo}</span>
               {esYo && <span className="text-xs text-acento">(vos)</span>}
+              {!m.puedeVotarFotos && (
+                <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[10px] font-semibold text-red-600">SIN VOTO FOTOS</span>
+              )}
               {m.rol === "admin" && (
                 <span className="flex items-center gap-1 rounded-full bg-acento/15 px-2 py-0.5 text-[10px] font-semibold text-acento">
                   <ShieldCheck className="size-3" /> ADMIN
@@ -120,7 +135,11 @@ export function ListaGrupo({ miembros, uid, esAdmin }: { miembros: Miembro[]; ui
             ) : (
               acciones.map((tipo) => {
                 const Icono =
-                  tipo === "hacerAdmin"
+                  tipo === "sacarVotoFotos"
+                    ? ImageOff
+                    : tipo === "darVotoFotos"
+                      ? ImageIcon
+                      : tipo === "hacerAdmin"
                     ? ShieldCheck
                     : tipo === "quitarAdmin"
                       ? ShieldOff

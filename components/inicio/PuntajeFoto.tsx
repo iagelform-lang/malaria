@@ -22,6 +22,7 @@ export function PuntajeFoto({
   cantidad,
   alVotar,
   conRanking = true,
+  puedeVotar = true,
 }: {
   /** "f:<número>" (fija) o "g:<id>" (galería) */
   clave: string;
@@ -33,6 +34,8 @@ export function PuntajeFoto({
   /** qué hacer después de votar (por defecto, recargar la pantalla) */
   alVotar?: () => void;
   conRanking?: boolean;
+  /** un admin le puede sacar el voto de fotos a alguien */
+  puedeVotar?: boolean;
 }) {
   const supabase = useMemo(() => crearClienteNavegador(), []);
   const router = useRouter();
@@ -74,6 +77,14 @@ export function PuntajeFoto({
         <div className="mt-2 border-t border-borde pt-3">
           <ComentariosFoto clave={clave} uid={uid} />
         </div>
+      </div>
+    );
+
+  if (!puedeVotar)
+    return (
+      <div className="flex flex-col gap-2 border-t border-borde p-4">
+        <p className="text-sm text-texto-suave">No tenés habilitado votar fotos (lo decide un admin).</p>
+        {ranking}
       </div>
     );
 
