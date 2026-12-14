@@ -971,7 +971,27 @@ function FilaSeFue({
   onCorregir: (iso: string) => void;
 }) {
   const [abierto, setAbierto] = useState(false);
-  const [valor, setValor] = useState(() => aInputLocal(new Date(salida)));
+  const [valor, setValor] = useState(() => aInputLocal(new Date(salida)).slice(11, 16));
+  const [aviso, setAviso] = useState("");
+
+  // Solo se pide la hora: el día se deduce (la primera vez que el reloj marca
+  // esa hora después de que llegó). Así "23:00" de una noche que pasó la
+  // medianoche cae en el día correcto.
+  function guardar() {
+    const [h, m] = valor.split(":").map(Number);
+    if (Number.isNaN(h) || Number.isNaN(m)) return;
+    const entrada = new Date(asistencia.entrada);
+    const c = new Date(entrada);
+    c.setHours(h, m, 0, 0);
+    if (c < entrada) c.setDate(c.getDate() + 1);
+    if (c.getTime() > new Date(salida).getTime() + 60_000) {
+      setAviso(`Tiene que ser entre ${hora(asistencia.entrada)} y ${hora(salida)}.`);
+      return;
+    }
+    setAviso("");
+    setAbierto(false);
+    onCorregir(c.toISOString());
+  }
 
   return (
     <div className="flex flex-col gap-3 rounded-2xl bg-superficie p-3">
@@ -1004,23 +1024,19 @@ function FilaSeFue({
           </p>
           <div className="flex gap-2">
             <input
-              type="datetime-local"
+              type="time"
               value={valor}
-              min={aInputLocal(new Date(asistencia.entrada))}
-              max={aInputLocal(new Date(salida))}
               onChange={(e) => setValor(e.target.value)}
               className="min-w-0 flex-1 rounded-xl border border-borde bg-fondo px-2 text-sm outline-none"
             />
             <button
-              onClick={() => {
-                setAbierto(false);
-                onCorregir(desdeInputLocal(valor));
-              }}
+              onClick={guardar}
               className="rounded-xl bg-acento px-3 py-2 text-sm font-semibold text-white"
             >
               Guardar
             </button>
           </div>
+          {aviso && <p className="text-xs text-red-400">{aviso}</p>}
         </div>
       )}
     </div>
