@@ -166,8 +166,12 @@ export function VistaJuntada({
     .filter((p) => !idsPresentes.has(p))
     .map((p) => {
       const suyas = asistencias.filter((a) => a.perfil_id === p);
+      const ultima = [...suyas].sort((a, b) =>
+        a.salida!.localeCompare(b.salida!),
+      ).at(-1)!;
       return {
         perfil_id: p,
+        ultima,
         minutos: suyas.reduce((s, a) => s + (a.duracion_min ?? 0), 0),
         ultimaSalida: suyas
           .map((a) => a.salida!)
@@ -584,26 +588,26 @@ export function VistaJuntada({
           titulo={`${juntada.estado === "finalizada" ? "Fueron" : "Ya se fueron"} · ${seFueron.length}`}
         >
           {seFueron.map((s, i) => (
-            <div
+            <FilaSeFue
               key={s.perfil_id}
-              className="flex items-center gap-3 rounded-2xl bg-superficie p-3"
-            >
-              <Avatar apodo={apodos.get(s.perfil_id)?.apodo ?? "?"} apagado />
-              <div className="flex-1">
-                <p className="font-medium">
-                  {apodos.get(s.perfil_id)?.apodo ?? "?"}
-                  {juntada.estado === "finalizada" &&
-                    i === 0 &&
-                    !s.olvido &&
-                    " 💡"}
-                </p>
-                <p className="text-sm text-texto-suave">
-                  Se fue {hora(s.ultimaSalida)}
-                  {s.olvido && " · no escaneó la salida"}
-                </p>
-              </div>
-              <span className="font-mono text-sm">{duracion(s.minutos)}</span>
-            </div>
+              apodo={apodos.get(s.perfil_id)?.apodo ?? "?"}
+              luz={juntada.estado === "finalizada" && i === 0 && !s.olvido}
+              salida={s.ultimaSalida}
+              olvido={s.olvido}
+              minutos={s.minutos}
+              asistencia={s.ultima}
+              puedeCorregir={puedeGestionar}
+              onCorregir={(iso) =>
+                ejecutar(
+                  () =>
+                    supabase.rpc("corregir_salida", {
+                      p_asistencia_id: s.ultima.id,
+                      p_hora: iso,
+                    }),
+                  `Listo: ${apodos.get(s.perfil_id)?.apodo ?? "?"} se fue ${hora(iso)}.`,
+                )
+              }
+            />
           ))}
         </Seccion>
       )}
@@ -939,6 +943,82 @@ function FilaPresente({
               className="rounded-xl border border-borde px-3 text-sm"
             >
               OK
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function FilaSeFue({
+  apodo,
+  luz,
+  salida,
+  olvido,
+  minutos,
+  asistencia,
+  puedeCorregir,
+  onCorregir,
+}: {
+  apodo: string;
+  luz: boolean;
+  salida: string;
+  olvido: boolean;
+  minutos: number;
+  asistencia: Asistencia;
+  puedeCorregir: boolean;
+  onCorregir: (iso: string) => void;
+}) {
+  const [abierto, setAbierto] = useState(false);
+  const [valor, setValor] = useState(() => aInputLocal(new Date(salida)));
+
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl bg-superficie p-3">
+      <div className="flex items-center gap-3">
+        <Avatar apodo={apodo} apagado />
+        <div className="flex-1">
+          <p className="font-medium">
+            {apodo}
+            {luz && " 💡"}
+          </p>
+          <p className="text-sm text-texto-suave">
+            Se fue {hora(salida)}
+            {olvido && " · no escaneó la salida"}
+          </p>
+        </div>
+        <span className="font-mono text-sm">{duracion(minutos)}</span>
+        {puedeCorregir && (
+          <button
+            onClick={() => setAbierto(!abierto)}
+            className="flex items-center gap-1 rounded-lg border border-borde px-2 py-1.5 text-xs font-semibold text-texto-suave"
+          >
+            <Clock className="size-4" /> Corregir
+          </button>
+        )}
+      </div>
+      {abierto && (
+        <div className="flex flex-col gap-2 border-t border-borde pt-3">
+          <p className="text-xs text-texto-suave">
+            ¿A qué hora se fue {apodo} en realidad? (entre {hora(asistencia.entrada)} y {hora(salida)})
+          </p>
+          <div className="flex gap-2">
+            <input
+              type="datetime-local"
+              value={valor}
+              min={aInputLocal(new Date(asistencia.entrada))}
+              max={aInputLocal(new Date(salida))}
+              onChange={(e) => setValor(e.target.value)}
+              className="min-w-0 flex-1 rounded-xl border border-borde bg-fondo px-2 text-sm outline-none"
+            />
+            <button
+              onClick={() => {
+                setAbierto(false);
+                onCorregir(desdeInputLocal(valor));
+              }}
+              className="rounded-xl bg-acento px-3 py-2 text-sm font-semibold text-white"
+            >
+              Guardar
             </button>
           </div>
         </div>

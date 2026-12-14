@@ -7,6 +7,8 @@ const MENSAJES: Record<string, string> = {
   NO_ESTA_PROPUESTA: "La juntada ya no está propuesta.",
   NO_ESTA_ACTIVA: "La juntada no está en curso.",
   YA_TIENE_SALIDA: "Ya tenía la salida marcada.",
+  SIGUE_EN_LA_JUNTADA: "Todavía está en la juntada: usá el botón Se fue.",
+  HORA_FUERA_DE_RANGO: "La hora tiene que estar entre que llegó y la salida que tiene ahora.",
   HORA_INVALIDA: "Esa hora no tiene sentido (antes de entrar o en el futuro).",
   ASISTENCIA_INEXISTENTE: "No encontramos ese registro.",
   ULTIMO_ADMIN: "Tiene que quedar al menos un admin.",
